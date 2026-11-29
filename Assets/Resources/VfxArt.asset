@@ -19,4 +19,5 @@ MonoBehaviour:
   purpleAttack: {fileID: 2800000, guid: 9a80e6cfafaf75741a8ac0be5389a419, type: 3}
   purpleFps: 14
   orangeExplosion: {fileID: 2800000, guid: 6288e4e8598f815459c9149c0a32bd55, type: 3}
+  explosionFrames: 9
   explosionFps: 16

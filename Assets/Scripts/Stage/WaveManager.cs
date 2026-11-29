@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
@@ -63,12 +62,6 @@ public class WaveManager : MonoBehaviour
     [Header("Scenes")]
     [SerializeField] private string mainMenuScene = "mainMenu";
 
-    [Header("Debug")]
-    [Tooltip("Tekan untuk langsung mulai wave tanpa menunggu hitung mundur")]
-    [SerializeField] private Key skipCountdownKey = Key.N;
-    [Tooltip("HUD teks lama (IMGUI) untuk debugging. HUD utama = GameHUD (otomatis).")]
-    [SerializeField] private bool showDebugHud = false;
-
     private StageData currentStage;
     private int stageIndex;
     private StageState state = StageState.Loading;
@@ -109,11 +102,6 @@ public class WaveManager : MonoBehaviour
         if (currentStage == null)
         {
             Debug.LogWarning("WaveManager: belum ada StageData. Grid memakai layout default dan tidak ada wave.");
-        }
-
-        if (showDebugHud && GetComponent<StageDebugHUD>() == null)
-        {
-            gameObject.AddComponent<StageDebugHUD>();
         }
 
         if (FindFirstObjectByType<GameHUD>() == null)
@@ -196,8 +184,6 @@ public class WaveManager : MonoBehaviour
 
     private void Update()
     {
-        HandleDebugShortcuts();
-
         switch (state)
         {
             case StageState.Preparing:
@@ -213,8 +199,7 @@ public class WaveManager : MonoBehaviour
                 // Bunyi hitung mundur saat angka 3, 2, 1 muncul
                 if (secondsNow < secondsBefore && secondsNow >= 1 && secondsNow <= 3) AudioManager.Countdown(secondsNow);
 
-                bool skip = Keyboard.current != null && Keyboard.current[skipCountdownKey].wasPressedThisFrame;
-                if (stateTimer <= 0f || skip)
+                if (stateTimer <= 0f)
                 {
                     StartWave(currentWaveIndex + 1);
                 }
@@ -245,6 +230,12 @@ public class WaveManager : MonoBehaviour
         EnterState(StageState.WaveRunning, 0f);
         Debug.Log($"--- Wave {CurrentWaveNumber}/{TotalWaves} dimulai ({totalThisWave} musuh) ---");
         OnWaveStarted?.Invoke(CurrentWaveNumber);
+
+        // GDD: Taduh memperingatkan saat boss datang (game dijeda selama dialog, musuh keluar setelahnya)
+        if (waveIndex == TotalWaves - 1 && currentStage.lastWaveDialogue != null)
+        {
+            StoryPlayer.Play(currentStage.lastWaveDialogue, null);
+        }
 
         // Tiap titik spawn jalan paralel, grup di titik yang sama keluar berurutan
         foreach (int spawnPoint in wave.SpawnPoints())
@@ -404,55 +395,6 @@ public class WaveManager : MonoBehaviour
         {
             StartWave(currentWaveIndex + 1);
         }
-    }
-
-    // ------------------------------------------------------------------
-    // Shortcut debug untuk mencoba stage / wave tertentu (Editor & development build saja)
-    //   F1..F4 = Tutorial, Stage 1, Stage 2, Stage 3 (tanpa cerita pembuka)
-    //   J      = lompat ke wave terakhir (boss Stage 3), K = kalahkan semua musuh di layar
-    // ------------------------------------------------------------------
-
-    private void HandleDebugShortcuts()
-    {
-        if (!Application.isEditor && !Debug.isDebugBuild) return;
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
-
-        Key[] stageKeys = { Key.F1, Key.F2, Key.F3, Key.F4 };
-        for (int i = 0; i < stageKeys.Length && i < StageCount; i++)
-        {
-            if (kb[stageKeys[i]].wasPressedThisFrame)
-            {
-                SelectedStageIndex = i;
-                skipIntroOnce = true;
-                ReloadScene();
-                return;
-            }
-        }
-
-        if (kb.kKey.wasPressedThisFrame) KillAllEnemies();
-        if (kb.jKey.wasPressedThisFrame) JumpToLastWave();
-    }
-
-    private static void KillAllEnemies()
-    {
-        foreach (Enemy enemy in new List<Enemy>(Enemy.ActiveEnemies))
-        {
-            if (enemy != null && !enemy.IsDead) enemy.TakeDamage(1000000f);
-        }
-    }
-
-    /// <summary>Hentikan wave sekarang, bersihkan musuh, lalu jeda singkat sebelum wave terakhir.</summary>
-    private void JumpToLastWave()
-    {
-        if (currentStage == null || TotalWaves == 0 || state == StageState.Victory || state == StageState.Defeat) return;
-        StopAllCoroutines();
-        runningSpawners = 0;
-        KillAllEnemies();
-        currentWaveIndex = TotalWaves - 2; // wave berikutnya = wave terakhir
-        HoldCountdown = false;
-        EnterState(StageState.Break, 3f);
-        Debug.Log($"[Debug] Lompat ke wave terakhir ({TotalWaves}/{TotalWaves}) dalam 3 detik");
     }
 
     public void LoadMainMenu()

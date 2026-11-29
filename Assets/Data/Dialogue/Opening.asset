@@ -14,42 +14,200 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
   lines:
   - speaker: ""
-    text: "I was dreaming of a forest so full of life..."
+    text: "One summer morning."
     cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
     backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
     shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
   - speaker: ""
-    text: "Towering trees, sunlight pouring through the leaves, and animals running around happily."
+    text: "Where circles of trees embrace their glory."
     cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
     backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
     shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Where birds sang their songs to greet daybreak."
+    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Where the soft sunlight beneath the sky laid upon my eyes."
+    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Surrounded by vivid scenery and morning dew, where moss and woods grow in between. I am blessed upon my awakening to be surrounded by serenity and tranquility."
+    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "It feels so lively, just like a painter's wildest dream. The immense amount of sapwood, honeyed light blazed behind the leaves, mammals bounding along with each other."
+    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "The breath of life. Truly God’s most divine creation."
+    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Regardless of the time that slips away, I wish I could lay my soul in this eternal beauty."
+    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
   - speaker: ""
     text: "BOOM!!"
     cg: {fileID: 0}
     backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 1
-  - speaker: "Taduh"
-    text: "Please wake up... they are coming."
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "A loud bang is what I heard… The smell of burning woods struck my nose."
     cg: {fileID: 0}
-    backgroundColor: {r: 0.06, g: 0.1, b: 0.08, a: 1}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "???"
+    text: "WAKE UP!!! THEY ARE COMING!!! WE NEED TO ACT AS FAST AS POSSIBLE!!!"
+    cg: {fileID: 0}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 1
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Everything is a bit blurry upon opening my eyes, the smell of burning woods intensifies."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 1
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "A small figure quickly helped me to get up while I'm trying to maintain my focus, only to witness a clear image of wildfire in front of my eyes and it sent shivers down the spine."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 1
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "After gaining a proper balance, they still grabbed my hand and swiftly guided me into a safer place."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
   - speaker: "You"
-    text: "What...?"
-    cg: {fileID: 0}
-    backgroundColor: {r: 0.06, g: 0.1, b: 0.08, a: 1}
+    text: "WHAT IS HAPPENING?"
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
     shake: 0
+    openEyes: 0
+    tremble: 1
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "???"
+    text: "Listen, we don't have much time left. Their greed demolishes the whole forest until there is nothing left. We need to work together to protect our home."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "You"
+    text: "What do you mean by “our” and who are you???"
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
   - speaker: "Taduh"
-    text: "We need to prepare as quickly as possible. Listen to me carefully."
-    cg: {fileID: 0}
-    backgroundColor: {r: 0.07, g: 0.17, b: 0.15, a: 1}
+    text: "I am Taduh, the forest is home to all of us living beings and it's our duty to protect them. We don't have time for further explanation, we need more force to defend our home so let's move."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
     shake: 0
-  - speaker: "Taduh"
-    text: "I am Taduh, the spirit of this forest. Fire monsters made by humans are marching toward The Wall, the heart of our forest."
-    cg: {fileID: 0}
-    backgroundColor: {r: 0.07, g: 0.17, b: 0.15, a: 1}
-    shake: 0
-  - speaker: "Taduh"
-    text: "I will lend you the power of the forest's colors. Come, let me show you how."
-    cg: {fileID: 0}
-    backgroundColor: {r: 0.07, g: 0.17, b: 0.15, a: 1}
-    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}

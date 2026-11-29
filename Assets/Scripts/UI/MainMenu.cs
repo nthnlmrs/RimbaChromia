@@ -205,16 +205,6 @@ public class MainMenu : MonoBehaviour
             settingsOverlay.SetActive(false);
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // Debug: F9 = tukar status tamat (cek home screen before / after)
-        if (keyboard != null && keyboard.f9Key.wasPressedThisFrame && !leaving)
-        {
-            GameProgress.Completed = !GameProgress.Completed;
-            Debug.Log($"GameProgress.Completed = {GameProgress.Completed}");
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-            AudioManager.RefreshMenuMusic();
-        }
-#endif
     }
 
     // ------------------------------------------------------------------

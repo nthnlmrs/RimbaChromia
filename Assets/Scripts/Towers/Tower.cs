@@ -205,7 +205,7 @@ public class Tower : MonoBehaviour
         // Ledakan oranye dari artist (tier lebih tinggi = lebih besar); fallback efek pixel buatan kode
         VfxArt art = VfxArt.Current;
         float boom = 1.6f + 0.45f * (data.tier - 1);
-        if (art == null || !TowerVfx.PlaySheet(transform.position + Vector3.up * boom * 0.42f, art.orangeExplosion, art.explosionFps, boom))
+        if (art == null || !TowerVfx.PlaySheet(transform.position + Vector3.up * boom * 0.36f, art.orangeExplosion, art.explosionFps, boom))
         {
             PixelVfx.Burst(transform.position + Vector3.up * 0.35f, PixelArt.BurstStyle.Fire, TowerVfx.ColorOf(data.color), 1.4f + 0.3f * (data.tier - 1));
         }

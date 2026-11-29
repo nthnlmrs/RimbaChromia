@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 /// <summary>
 /// Pemutar visual novel (overlay layar penuh, dibangun lewat kode).
@@ -23,6 +24,8 @@ public class StoryPlayer : MonoBehaviour
 
     private const float CharsPerSecond = 45f;
     private const float FadeDuration = 0.35f;
+    private const float EyeOpenDuration = 2.6f;
+    private const float SceneFadeDuration = 0.7f;
     private static readonly Vector2 ArrowRest = new Vector2(-56f, 40f);
 
     private DialogueData dialogue;
@@ -33,6 +36,23 @@ public class StoryPlayer : MonoBehaviour
     private RectTransform shakeRoot;
     private Image background;
     private Image cg;
+    private RawImage video;
+    private VideoPlayer videoPlayer;
+    private RenderTexture videoTexture;
+    private AspectRatioFitter videoFit;
+    private string currentVideo;
+    private string loadedVideo;
+    private bool videoReady;
+    private Image blurGhost;
+    private Image lidTop;
+    private Image lidBottom;
+    private Image sceneFade;
+    private float eyeTimer = EyeOpenDuration;
+    private float sceneFadeTimer = SceneFadeDuration;
+    private float shakeDuration = 0.45f;
+    private float shakeStrength = 18f;
+    private Sprite shownCg;
+    private string shownVideo;
     private GameObject nameTag;
     private TextMeshProUGUI nameText;
     private TextMeshProUGUI bodyText;
@@ -100,6 +120,30 @@ public class StoryPlayer : MonoBehaviour
         UIKit.Stretch(cg.rectTransform);
         cg.preserveAspect = true;
 
+        // Video latar (mis. hutan pulih di Ending), di atas CG; tampil setelah siap diputar
+        GameObject videoGo = new GameObject("Video", typeof(RectTransform), typeof(RawImage));
+        videoGo.transform.SetParent(shakeRoot, false);
+        video = videoGo.GetComponent<RawImage>();
+        video.raycastTarget = false;
+        video.enabled = false;
+        UIKit.Stretch(video.rectTransform);
+        videoFit = videoGo.AddComponent<AspectRatioFitter>();
+        videoFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        videoFit.aspectRatio = 16f / 9f;
+
+        // Efek buka mata: bayangan CG yang bergeser (pandangan kabur/berbayang) + kelopak hitam atas & bawah
+        blurGhost = UIKit.Panel("Blur Ghost", shakeRoot, Color.white, false);
+        UIKit.Stretch(blurGhost.rectTransform);
+        blurGhost.preserveAspect = true;
+        blurGhost.enabled = false;
+        lidTop = Lid("Eyelid Top", 1f);
+        lidBottom = Lid("Eyelid Bottom", 0f);
+
+        // Transisi antar adegan: layar hitam memudar
+        sceneFade = UIKit.Panel("Scene Fade", shakeRoot, Color.black, false);
+        UIKit.Stretch(sceneFade.rectTransform, -40f);
+        sceneFade.enabled = false;
+
         // Area klik seluruh layar untuk lanjut
         Button advance = background.gameObject.AddComponent<Button>();
         advance.transition = Selectable.Transition.None;
@@ -110,6 +154,10 @@ public class StoryPlayer : MonoBehaviour
         Vector2 barSize = BarPixels * BarScale;
         RectTransform box = UIKit.Rect("Dialogue Box", shakeRoot);
         UIKit.Place(box, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), barSize);
+
+        // Lapisan gelap di belakang kotak dialog (art-nya cukup transparan) supaya teks mudah dibaca
+        Image shade = UIKit.Panel("Shade", box, new Color(0f, 0f, 0f, 0.4f), false);
+        UIKit.Stretch(shade.rectTransform);
 
         plainBar = UIKit.Panel("Bar", box, new Color(0f, 0f, 0f, 0.5f), false);
         if (skin != null && skin.storyDialogueBar != null) { plainBar.sprite = skin.storyDialogueBar; plainBar.color = Color.white; }
@@ -154,14 +202,43 @@ public class StoryPlayer : MonoBehaviour
 
     }
 
+    private Image Lid(string name, float edge)
+    {
+        Image lid = UIKit.Panel(name, shakeRoot, Color.black, false);
+        RectTransform t = lid.rectTransform;
+        t.anchorMin = new Vector2(0f, edge);
+        t.anchorMax = new Vector2(1f, edge);
+        t.pivot = new Vector2(0.5f, edge);
+        t.offsetMin = new Vector2(-40f, t.offsetMin.y);
+        t.offsetMax = new Vector2(40f, t.offsetMax.y);
+        t.anchoredPosition = new Vector2(0f, edge > 0.5f ? 40f : -40f);
+        lid.enabled = false;
+        return lid;
+    }
+
     private void ShowLine(int index)
     {
         lineIndex = index;
         DialogueLine line = dialogue.lines[index];
 
+        // Ganti adegan (gambar/video berbeda) = transisi dari hitam, kecuali baris pertama (sudah fade masuk)
+        string lineVideo = string.IsNullOrWhiteSpace(line.video) ? null : line.video.Trim();
+        if (index > 0 && !line.shake && !line.openEyes && (line.cg != shownCg || lineVideo != shownVideo)) sceneFadeTimer = 0f;
+        shownCg = line.cg;
+        shownVideo = lineVideo;
+
         background.color = line.backgroundColor;
         cg.sprite = line.cg;
         cg.enabled = line.cg != null;
+        cg.color = Color.white;
+        SetVideo(lineVideo);
+        // Siapkan video adegan berikutnya dari sekarang supaya langsung tampil tanpa jeda
+        if (lineVideo == null && index + 1 < dialogue.lines.Length && !string.IsNullOrWhiteSpace(dialogue.lines[index + 1].video))
+            LoadVideo(dialogue.lines[index + 1].video.Trim());
+
+        AudioManager.StoryFire(line.fireAmbience);
+        AudioManager.StoryForest(line.forestAmbience);
+        if (line.music != null) AudioManager.StoryMusic(line.music);
 
         bool hasSpeaker = !string.IsNullOrWhiteSpace(line.speaker);
         bool taduh = hasSpeaker && taduhBar != null && line.speaker.Trim().Equals("Taduh", StringComparison.OrdinalIgnoreCase);
@@ -185,9 +262,29 @@ public class StoryPlayer : MonoBehaviour
         bodyText.maxVisibleCharacters = 0;
         typed = 0f;
 
+        if (line.openEyes)
+        {
+            eyeTimer = 0f;
+            blurGhost.sprite = line.cg;
+            typed = -EyeOpenDuration * 0.8f * CharsPerSecond; // teks muncul setelah mata hampir terbuka
+            UpdateEyes(0f);
+        }
+        else if (eyeTimer < EyeOpenDuration)
+        {
+            eyeTimer = EyeOpenDuration;
+            UpdateEyes(0f);
+        }
+
+        if (line.tremble)
+        {
+            shakeTimer = shakeDuration = 1.6f;
+            shakeStrength = 7f;
+        }
+
         if (line.shake)
         {
-            shakeTimer = 0.45f;
+            shakeTimer = shakeDuration = 0.6f;
+            shakeStrength = 22f;
             SpawnExplosions();
             AudioManager.Explosion(); // GDD: "(bunyi ledakan)"
             AudioManager.StoryCue();  // musik gameplay mulai membangun setelah ledakan
@@ -201,16 +298,18 @@ public class StoryPlayer : MonoBehaviour
         Sprite[] frames = art != null ? VfxArt.Slice(art.orangeExplosion) : null;
         if (frames == null) return;
 
-        int index = cg != null ? cg.transform.GetSiblingIndex() + 1 : 1; // di atas CG, di bawah kotak dialog
-        Spawn(new Vector2(0f, 60f), 620f, 0f);
-        Spawn(new Vector2(-430f, -10f), 380f, 0.12f);
-        Spawn(new Vector2(450f, 130f), 440f, 0.24f);
+        int index = sceneFade != null ? sceneFade.transform.GetSiblingIndex() : 1; // di atas gambar, di bawah kotak dialog
+        float aspect = frames[0].rect.height / Mathf.Max(1f, frames[0].rect.width);
+        Spawn(new Vector2(0f, 80f), 1300f, 0f);
+        Spawn(new Vector2(-600f, -40f), 820f, 0.14f);
+        Spawn(new Vector2(620f, 150f), 900f, 0.28f);
+        Spawn(new Vector2(80f, 220f), 700f, 0.45f);
 
         void Spawn(Vector2 position, float size, float delay)
         {
             Image image = UIKit.Panel("Explosion", shakeRoot, Color.white, false);
             image.raycastTarget = false;
-            UIKit.Place(image.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(size, size));
+            UIKit.Place(image.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(size, size * aspect));
             image.transform.SetSiblingIndex(index);
             image.gameObject.AddComponent<UISheetAnimation>().Play(frames, art.explosionFps, delay);
         }
@@ -233,15 +332,30 @@ public class StoryPlayer : MonoBehaviour
             return;
         }
 
+        UpdateEyes(dt);
+
+        // Transisi antar adegan: hitam memudar
+        if (sceneFadeTimer < SceneFadeDuration)
+        {
+            sceneFadeTimer += dt;
+            float a = 1f - Mathf.Clamp01(sceneFadeTimer / SceneFadeDuration);
+            sceneFade.enabled = a > 0f;
+            sceneFade.color = new Color(0f, 0f, 0f, a);
+        }
+        else if (sceneFade.enabled)
+        {
+            sceneFade.enabled = false;
+        }
+
         // Ketik huruf per huruf
         if (!closing && bodyText.maxVisibleCharacters < totalChars)
         {
             typed += dt * CharsPerSecond;
-            bodyText.maxVisibleCharacters = Mathf.Min(totalChars, Mathf.FloorToInt(typed));
+            bodyText.maxVisibleCharacters = Mathf.Clamp(Mathf.FloorToInt(typed), 0, totalChars);
         }
         // Segitiga muncul & memantul naik-turun setelah teks selesai diketik
         bool done = bodyText.maxVisibleCharacters >= totalChars;
-        AudioManager.SetTyping(!done && !closing);
+        AudioManager.SetTyping(!done && !closing && typed > 0f); // diam selama mata baru terbuka (teks belum muncul)
         continueArrow.gameObject.SetActive(done);
         if (done) continueArrow.anchoredPosition = ArrowRest + new Vector2(0f, Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 10f);
 
@@ -249,7 +363,7 @@ public class StoryPlayer : MonoBehaviour
         if (shakeTimer > 0f)
         {
             shakeTimer -= dt;
-            float s = 18f * Mathf.Clamp01(shakeTimer / 0.45f);
+            float s = shakeStrength * Mathf.Clamp01(shakeTimer / shakeDuration);
             shakeRoot.anchoredPosition = new Vector2(UnityEngine.Random.Range(-s, s), UnityEngine.Random.Range(-s, s));
         }
         else
@@ -262,6 +376,111 @@ public class StoryPlayer : MonoBehaviour
         {
             Advance();
         }
+    }
+
+    /// <summary>
+    /// Buka mata: kelopak terbuka sedikit, berkedip, lalu terbuka penuh. Pandangan awalnya gelap & berbayang (kabur).
+    /// </summary>
+    private void UpdateEyes(float dt)
+    {
+        bool active = eyeTimer < EyeOpenDuration;
+        if (active) eyeTimer += dt;
+        float t = eyeTimer;
+        active = t < EyeOpenDuration;
+
+        float open;
+        if (t < 0.45f) open = 0f;
+        else if (t < 1.05f) open = Mathf.SmoothStep(0f, 0.32f, (t - 0.45f) / 0.6f);
+        else if (t < 1.3f) open = Mathf.SmoothStep(0.32f, 0.04f, (t - 1.05f) / 0.25f);
+        else open = Mathf.SmoothStep(0.04f, 1f, (t - 1.3f) / (EyeOpenDuration - 1.3f));
+        if (!active) open = 1f;
+
+        float half = (shakeRoot.rect.height > 0f ? shakeRoot.rect.height : 1080f) * 0.5f + 40f;
+        float lid = half * (1f - open);
+        lidTop.enabled = lidBottom.enabled = active;
+        lidTop.rectTransform.sizeDelta = new Vector2(lidTop.rectTransform.sizeDelta.x, lid);
+        lidBottom.rectTransform.sizeDelta = new Vector2(lidBottom.rectTransform.sizeDelta.x, lid);
+
+        // Fokus: makin lama makin jelas
+        float focus = Mathf.Clamp01(t / EyeOpenDuration);
+        float k = active ? focus * focus : 1f;
+        cg.color = Color.Lerp(new Color(0.45f, 0.4f, 0.4f), Color.white, k);
+        blurGhost.enabled = active && blurGhost.sprite != null;
+        if (blurGhost.enabled)
+        {
+            float drift = 1f - k;
+            blurGhost.color = new Color(1f, 1f, 1f, 0.55f * drift);
+            blurGhost.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(Time.unscaledTime * 1.7f) * 26f * drift, -10f * drift);
+            blurGhost.rectTransform.localScale = Vector3.one * (1f + 0.05f * drift);
+        }
+    }
+
+    /// <summary>Video latar dari StreamingAssets (null = tanpa video).</summary>
+    private void SetVideo(string file)
+    {
+        if (string.IsNullOrEmpty(file))
+        {
+            if (currentVideo != null && videoPlayer != null)
+            {
+                videoPlayer.Stop();
+                loadedVideo = null;
+                videoReady = false;
+            }
+            video.enabled = false;
+            currentVideo = null;
+            return;
+        }
+        if (file == currentVideo) return;
+        currentVideo = file;
+        LoadVideo(file);
+        if (videoReady && loadedVideo == file)
+        {
+            video.enabled = true;
+            videoPlayer.Play();
+        }
+    }
+
+    /// <summary>Muat video (belum ditampilkan sampai adegannya tiba).</summary>
+    private void LoadVideo(string file)
+    {
+        if (videoPlayer == null)
+        {
+            videoPlayer = video.gameObject.AddComponent<VideoPlayer>();
+            videoPlayer.playOnAwake = false;
+            videoPlayer.isLooping = true;
+            videoPlayer.source = VideoSource.Url;
+            videoPlayer.audioOutputMode = VideoAudioOutputMode.None; // musik dari AudioManager
+            videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+            videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime; // game dijeda selama cerita
+            videoPlayer.skipOnDrop = true;
+            videoPlayer.prepareCompleted += player =>
+            {
+                int w = Mathf.Max(16, (int)player.width);
+                int h = Mathf.Max(16, (int)player.height);
+                if (videoTexture == null || videoTexture.width != w || videoTexture.height != h)
+                {
+                    if (videoTexture != null) videoTexture.Release();
+                    videoTexture = new RenderTexture(w, h, 0);
+                }
+                player.targetTexture = videoTexture;
+                video.texture = videoTexture;
+                videoFit.aspectRatio = (float)w / h;
+                videoReady = true;
+                if (currentVideo != null && currentVideo == loadedVideo)
+                {
+                    video.enabled = true;
+                    player.Play();
+                }
+            };
+            videoPlayer.errorReceived += (player, message) => Debug.LogWarning($"Video cerita gagal diputar: {message}");
+        }
+        if (loadedVideo == file) return;
+        loadedVideo = file;
+        videoReady = false;
+        video.enabled = false;
+        videoPlayer.Stop();
+        videoPlayer.url = System.IO.Path.Combine(Application.streamingAssetsPath, file);
+        videoPlayer.Prepare();
     }
 
     private void Advance()
@@ -289,6 +508,7 @@ public class StoryPlayer : MonoBehaviour
     {
         IsPlaying = false;
         AudioManager.SetTyping(false);
+        AudioManager.StoryFire(false); // sebelum StoryFinished: ambience gameplay yang dipakai setelahnya
         AudioManager.StoryFinished();
         Time.timeScale = previousTimeScale;
         Action callback = onFinished;
@@ -301,6 +521,8 @@ public class StoryPlayer : MonoBehaviour
     {
         // Jaga-jaga kalau scene berganti saat cerita masih jalan
         AudioManager.SetTyping(false);
+        AudioManager.StoryFire(false);
+        if (videoTexture != null) videoTexture.Release();
         if (IsPlaying)
         {
             IsPlaying = false;

@@ -58,13 +58,31 @@ public class CreditsRoll : MonoBehaviour
         skip.onClick.AddListener(Close);
 
         content = UIKit.Rect("Content", root);
+
+        // Judul = logo yang sama dengan di home screen
+        float top = 0f;
+        UISkin skin = UISkin.Current;
+        if (skin != null && skin.menuLogo != null)
+        {
+            Image logo = UIKit.ArtImage("Logo", content, skin.menuLogo, 1f);
+            float w = 900f;
+            float h = w * skin.menuLogo.rect.height / skin.menuLogo.rect.width;
+            UIKit.Place(logo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(w, h));
+            top = h + 70f;
+        }
+        else
+        {
+            credits = "<size=80><b>RIMBA CHROMIA</b></size>\n\n" + credits;
+        }
+
         TextMeshProUGUI text = UIKit.Label("Credits", content, credits, 40f, TextAlignmentOptions.Top, UIKit.TextColor);
         text.textWrappingMode = TextWrappingModes.Normal;
         text.richText = true;
         text.raycastTarget = false;
-        UIKit.Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1400f, 10f));
-        contentHeight = text.GetPreferredValues(credits, 1400f, 0f).y;
-        text.rectTransform.sizeDelta = new Vector2(1400f, contentHeight);
+        UIKit.Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top), new Vector2(1400f, 10f));
+        float textHeight = text.GetPreferredValues(credits, 1400f, 0f).y;
+        text.rectTransform.sizeDelta = new Vector2(1400f, textHeight);
+        contentHeight = top + textHeight;
 
         // Mulai dari bawah layar
         UIKit.Place(content, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1400f, contentHeight));

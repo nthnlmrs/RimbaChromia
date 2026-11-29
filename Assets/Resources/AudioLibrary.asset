@@ -21,6 +21,7 @@ MonoBehaviour:
   ambienceVolume: 0.2
   menuAmbienceVolume: 0.08
   menuFireVolume: 0.3
+  storyFireVolume: 0.55
   buttonClick: {fileID: 8300000, guid: cd2eab8f177d74bd45e598c0b204cc29, type: 3}
   cardSelect: {fileID: 8300000, guid: 2c7844937f1a4c748be3124d8414bdca, type: 3}
   towerHover: {fileID: 8300000, guid: 3a184c92336ddd948b3cdb9eab892b3d, type: 3}

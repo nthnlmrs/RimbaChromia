@@ -38,6 +38,11 @@ public class AudioManager : MonoBehaviour
     private bool introPending;
     private bool storyAfterCue; // cerita pembuka sudah lewat ledakan: musik "before" jalan sampai cerita selesai
     private AudioClip ambienceClip;
+    private bool storyFire;
+    private bool storyMuted;
+    private float ambienceTargetBeforeStory;
+    private AudioClip ambienceBeforeFire;
+    private float ambienceTargetBeforeFire;
     private Coroutine introRoutine;
     private readonly Dictionary<AudioClip, AudioClip> trimmed = new Dictionary<AudioClip, AudioClip>();
 
@@ -131,6 +136,8 @@ public class AudioManager : MonoBehaviour
         if (library == null) return;
         waitingForStoryCue = false;
         storyAfterCue = false;
+        storyFire = false;
+        storyMuted = false;
         introPending = false;
         SetTyping(false);
         if (introRoutine != null) StopCoroutine(introRoutine);
@@ -189,7 +196,18 @@ public class AudioManager : MonoBehaviour
     public static void StoryStarted()
     {
         AudioManager m = Ensure();
-        if (!m.introPending || m.library == null) return;
+        if (m.library == null) return;
+        if (!m.introPending)
+        {
+            // Cerita di akhir stage (Ending): tanpa suara hutan & kicau burung
+            if (!m.storyMuted)
+            {
+                m.storyMuted = true;
+                m.ambienceTargetBeforeStory = m.ambienceTarget;
+                m.ambienceTarget = 0f;
+            }
+            return;
+        }
         m.introPending = false;
         m.waitingForStoryCue = true;
         m.ambienceTarget = m.library.menuAmbienceVolume;
@@ -210,10 +228,54 @@ public class AudioManager : MonoBehaviour
         m.PlayMusic(tense, fadeIn: 2.5f, fadeOut: 0.4f);
     }
 
+    /// <summary>Suara kebakaran di cutscene (menggantikan ambience sementara). false = ambience sebelumnya kembali.</summary>
+    public static void StoryFire(bool on)
+    {
+        AudioManager m = Ensure();
+        if (m.library == null || m.library.fireIgnite == null || on == m.storyFire) return;
+        m.storyFire = on;
+        if (on)
+        {
+            m.ambienceBeforeFire = m.ambienceClip;
+            m.ambienceTargetBeforeFire = m.ambienceTarget;
+            m.ambienceClip = m.library.fireIgnite;
+            m.ambienceTarget = m.library.storyFireVolume;
+        }
+        else
+        {
+            m.ambienceClip = m.ambienceBeforeFire;
+            m.ambienceTarget = m.ambienceTargetBeforeFire;
+        }
+    }
+
+    /// <summary>Cerita Ending: suara hutan & kicau burung kembali terdengar di baris tertentu (hutan sudah pulih).</summary>
+    public static void StoryForest(bool on)
+    {
+        AudioManager m = Ensure();
+        if (!m.storyMuted || m.library == null || m.storyFire) return;
+        m.ambienceClip = m.library.forestAmbience;
+        m.ambienceTarget = on ? m.ambienceTargetBeforeStory : 0f;
+    }
+
+    /// <summary>Cutscene mengganti musik (mis. Gymnopedie saat hutan pulih di Ending). Musik ini tetap jalan setelah cerita.</summary>
+    public static void StoryMusic(AudioClip clip)
+    {
+        AudioManager m = Ensure();
+        if (clip == null || m.library == null) return;
+        m.waitingForStoryCue = false;
+        m.storyAfterCue = false;
+        m.PlayMusic(clip, fadeIn: 2.5f, fadeOut: 1.2f);
+    }
+
     /// <summary>Cerita pembuka selesai: musik gameplay jalan.</summary>
     public static void StoryFinished()
     {
         AudioManager m = Ensure();
+        if (m.storyMuted)
+        {
+            m.storyMuted = false;
+            m.ambienceTarget = m.ambienceTargetBeforeStory;
+        }
         if ((!m.waitingForStoryCue && !m.storyAfterCue) || m.library == null) return;
         m.waitingForStoryCue = false;
         m.storyAfterCue = false;
@@ -258,7 +320,9 @@ public class AudioManager : MonoBehaviour
         // Ganti jenis ambience (api <-> hutan): kecilkan dulu sampai hening, baru tukar klip
         bool switching = ambienceSource.isPlaying && ambienceSource.clip != clip;
         float target = clip != null && !switching ? ambienceTarget : 0f;
-        ambienceLevel = Mathf.MoveTowards(ambienceLevel, target, Time.unscaledDeltaTime * (switching ? 0.6f : 0.15f));
+        // Kebakaran di cutscene langsung terdengar; ambience biasa masuk pelan
+        float rise = switching ? 0.6f : storyFire ? 0.6f : 0.15f;
+        ambienceLevel = Mathf.MoveTowards(ambienceLevel, target, Time.unscaledDeltaTime * rise);
         if (clip != null && (ambienceLevel > 0.001f || switching))
         {
             if (switching && ambienceLevel <= 0.001f) ambienceSource.Stop();

@@ -25,6 +25,8 @@ public class AudioLibrary : ScriptableObject
     [Range(0f, 1f)] public float menuAmbienceVolume = 0.08f;
     [Tooltip("Suara api (klip Fire Ignite) di home screen sebelum tamat: hutan sedang terbakar")]
     [Range(0f, 1f)] public float menuFireVolume = 0.3f;
+    [Tooltip("Suara kebakaran di cutscene (hutan terbakar)")]
+    [Range(0f, 1f)] public float storyFireVolume = 0.55f;
 
     [Header("UI")]
     public AudioClip buttonClick;

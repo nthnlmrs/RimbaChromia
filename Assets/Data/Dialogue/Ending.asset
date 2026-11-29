@@ -14,37 +14,255 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
   lines:
   - speaker: ""
-    text: "The towers of the forest strike one final blow. The Flame Director falls."
+    text: "BANG!!!"
     cg: {fileID: 0}
-    backgroundColor: {r: 0.32, g: 0.08, b: 0.05, a: 1}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 1
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
   - speaker: ""
-    text: "One by one, the remaining fire monsters surrender and retreat."
+    text: "The smells of iron and burned chemicals lingering around the battlefields along with the wildfire spreading across the forest. The intense sounds of gear are no longer heard from the massive machine."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "You see an armed person faraway in the blazing forest, trying the best to free themself from the rubble."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "In the end, you just saw a human being striving their best to survive by participating in a dangerous job. It makes you wonder who is truly behind all of this."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 1
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "The sea of flames slowly extinguished, the blaze faded just like their will to destroy this forest."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "It's over, there is nothing left but ashes. The atmosphere silence itself after the agony."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Red smoke slowly begins to fade as the glimpse of light passes by through the dense smoke, it's like a gift after a long grief."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "You sense a small figure behind you trying to approach you, it's Taduh the forest spirit."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "Taduh"
+    text: "Even the biggest thanks isn't enough. I shall express the biggest gratitude that came from all of us, the forest, the people, the animals."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "Taduh"
+    text: "Turn around, they express a huge gratitude towards you."
+    cg: {fileID: 21300000, guid: 32264c25ff05e2449aeb61fb0cbd787e, type: 3}
+    backgroundColor: {r: 0.18, g: 0.05, b: 0.03, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "You turned around and suddenly a crowded noise appeared behind The Wall, numerous forest spirits began to reveal themselves."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 8300000, guid: 4823685bd0535c7ce9b70c0a74230440, type: 3}
+  - speaker: ""
+    text: "They had diverse forms, some of them looked like a sun bear, orangutan, proboscis monkey, and several unique animals. Bunch of eyes are looking at you with an expressed gratitude."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "You glance at them with a soft smile, you can sense their warm gaze upon you. The atmosphere felt welcoming and safe."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "You"
+    text: "May this place always be a home where you can live without fear."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "One of the spirits said “The forest will always remember your kindness”, the words lingering in the air and leaving you with a feeling that something big has just begun."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "Taduh"
+    text: "Those are my family, once again I thanked you for saving them from extinction. May all the spirits deserve a peaceful life they desire."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: "Taduh"
+    text: "Let's take a look outside the forest to see the situation."
+    cg: {fileID: 21300000, guid: 865daeedfab56dc47aa6e1a870f70172, type: 3}
+    backgroundColor: {r: 0.3, g: 0.5, b: 0.32, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 0
+    video: 
+    music: {fileID: 0}
+  - speaker: ""
+    text: "You take a small walk with Taduh and see the bright sun shining brightly above the blue sky. The atmosphere felt so fresh and it rewarded you after your long battle."
     cg: {fileID: 0}
-    backgroundColor: {r: 0.32, g: 0.08, b: 0.05, a: 1}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 1
+    video: Video/home-screen-after.mp4
+    music: {fileID: 0}
+  - speaker: "Taduh"
+    text: "Once again the environment has gained its sparks of vivid life."
+    cg: {fileID: 0}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
+    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 1
+    video: Video/home-screen-after.mp4
+    music: {fileID: 0}
   - speaker: ""
-    text: "The fire and smoke slowly fade away. The sky clears, and a beam of light shines upon The Wall."
-    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
-    backgroundColor: {r: 0.55, g: 0.42, b: 0.28, a: 1}
+    text: "A gentle breeze swept across you, you let out a contented sigh."
+    cg: {fileID: 0}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 0
-  - speaker: "Taduh"
-    text: "You did it... Thank you for protecting us."
-    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
-    backgroundColor: {r: 0.72, g: 0.66, b: 0.45, a: 1}
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 1
+    video: Video/home-screen-after.mp4
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Nature is truly ours to protect, it was a reminder that we should take action to the environment. To protect those who gave life itself and to protect us all."
+    cg: {fileID: 0}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 0
-  - speaker: "Taduh"
-    text: "The forest is safe from deforestation. The forest spirits will never forget you."
-    cg: {fileID: 21300000, guid: 21e01338564ef720a71d10bc1951cb74, type: 3}
-    backgroundColor: {r: 0.72, g: 0.66, b: 0.45, a: 1}
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 1
+    video: Video/home-screen-after.mp4
+    music: {fileID: 0}
+  - speaker: ""
+    text: "Let us all do our best so we can still see the beauty of mother nature across generations."
+    cg: {fileID: 0}
+    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 1
+    video: Video/home-screen-after.mp4
+    music: {fileID: 0}
   - speaker: ""
     text: "- THE END -"
     cg: {fileID: 0}
     backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
     shake: 0
-  - speaker: ""
-    text: "RimbaChromia\nGIMERSIA 2026\n\nThank you for playing!"
-    cg: {fileID: 0}
-    backgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
-    shake: 0
+    openEyes: 0
+    tremble: 0
+    fireAmbience: 0
+    forestAmbience: 1
+    video: Video/home-screen-after.mp4
+    music: {fileID: 0}

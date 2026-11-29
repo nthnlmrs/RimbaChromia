@@ -34,6 +34,8 @@ public class StageData : ScriptableObject
     public DialogueData introDialogue;
     [Tooltip("Visual novel setelah stage dimenangkan (GDD: Ending setelah Stage 3)")]
     public DialogueData outroDialogue;
+    [Tooltip("Dialog singkat saat wave terakhir dimulai (GDD: Taduh memperingatkan boss di Stage 3 wave 3)")]
+    public DialogueData lastWaveDialogue;
     [Tooltip("GDD Tutorial: tower bisa dipasang & di-merge tanpa biaya")]
     public bool freeCost = false;
     [Tooltip("Tampilkan panduan Taduh langkah demi langkah")]
@@ -41,11 +43,11 @@ public class StageData : ScriptableObject
     [Tooltip("Credit bergulir setelah Ending (hanya dipakai di stage terakhir). Boleh pakai rich text TMP")]
     [TextArea(6, 20)]
     public string credits =
-        "<size=80><b>RIMBA CHROMIA</b></size>\n\nGimersia 2026\n\n\n" +
-        "<color=#FFD24D>Game Design</color>\n(team name)\n\n" +
-        "<color=#FFD24D>Programming</color>\n(team name)\n\n" +
-        "<color=#FFD24D>Art</color>\n(team name)\n\n" +
-        "<color=#FFD24D>Story</color>\n(team name)\n\n\n" +
+        "Gimersia 2026\n\n\n" +
+        "<color=#FFD24D>Game Designer</color>\nJocelyn Bratamijaya Wu\n\n" +
+        "<color=#FFD24D>Programmer</color>\nNathan Lamaris\nJoceline Sudigdo\n\n" +
+        "<color=#FFD24D>3D Artist</color>\nNayaka Abhipraya\n\n" +
+        "<color=#FFD24D>2D Artist</color>\nJocelyn Bratamijaya Wu\nMohammad Dicco Adriean Dinata\n\n\n" +
         "Thank you for protecting the forest.";
 
     [Header("Timing (GDD: 15 detik persiapan & 15 detik jeda antar wave)")]

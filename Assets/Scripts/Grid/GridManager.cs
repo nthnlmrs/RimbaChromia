@@ -259,7 +259,8 @@ public class GridManager : MonoBehaviour
     /// </summary>
     public bool TryPlaceSelectedAt(GridCell cell)
     {
-        if (cell == null || selectedTowerData == null)
+        // Sudah dibatalkan (klik kanan / Esc saat kartu masih diseret) -> jangan dipasang saat klik kiri dilepas
+        if (cell == null || !IsPlacing)
         {
             return false;
         }

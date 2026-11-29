@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
 /// Sistem Fire Tile sesuai GDD:
@@ -53,12 +52,7 @@ public class FireManager : MonoBehaviour
     // Model 3D api diambil dari aset ArenaArt di GridManager (Data/ArenaArt).
     // Kalau kosong, tile terbakar ditandai warna (level1Tint..level3Tint).
 
-    [Header("Debug Controls (matikan sebelum build final)")]
-    [SerializeField] private bool enableDebugControls = true;
-    [Tooltip("Tahan F lalu klik/tekan: sulut api / naikkan level di tile bawah kursor")]
-    [SerializeField] private Key debugIgniteKey = Key.F;
-    [SerializeField] private Key debugExtinguishKey = Key.G;
-    [SerializeField] private Key debugTogglePauseKey = Key.P;
+    [Header("Log")]
     [SerializeField] private bool logFireEvents = false;
 
     private class FireState
@@ -154,11 +148,6 @@ public class FireManager : MonoBehaviour
         if (grid == null || !grid.IsGridReady)
         {
             return;
-        }
-
-        if (enableDebugControls)
-        {
-            HandleDebugInput();
         }
 
         float dt = Time.deltaTime;
@@ -468,43 +457,5 @@ public class FireManager : MonoBehaviour
         state.model.AddComponent<FireTileAnimator>().Init(level); // lidah api berkedip, cahaya berdenyut, percikan bara
         state.modelLevel = level;
         cell.SetBaseVisible(false);
-    }
-
-    // ------------------------------------------------------------------
-    // Debug
-    // ------------------------------------------------------------------
-
-    private void HandleDebugInput()
-    {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
-
-        if (keyboard[debugTogglePauseKey].wasPressedThisFrame)
-        {
-            SetSimulationPaused(!simulationPaused);
-        }
-
-        bool ignite = keyboard[debugIgniteKey].wasPressedThisFrame;
-        bool extinguish = keyboard[debugExtinguishKey].wasPressedThisFrame;
-        if (!ignite && !extinguish) return;
-
-        GridCell cell = grid.GetCellUnderCursor();
-        if (cell == null) return;
-
-        if (ignite)
-        {
-            if (!cell.IsFlammable)
-            {
-                Debug.Log($"[Debug] Cell ({cell.Row}, {cell.Column}) bertipe {cell.Type}, tidak bisa terbakar.");
-                return;
-            }
-
-            Ignite(cell, Mathf.Min(cell.FireLevel + 1, MaxFireLevel));
-            Debug.Log($"[Debug] Api Lv{cell.FireLevel} di Cell ({cell.Row}, {cell.Column}).");
-        }
-        else
-        {
-            Extinguish(cell);
-        }
     }
 }

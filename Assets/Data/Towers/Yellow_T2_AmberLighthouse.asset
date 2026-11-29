@@ -16,7 +16,7 @@ MonoBehaviour:
   color: 2
   role: 2
   tier: 2
-  cost: 10
+  cost: 12
   canPlaceOnBarePath: 0
   canPlaceOnGrass: 1
   maxHP: 150

@@ -21,6 +21,20 @@ public class DialogueLine
     [Tooltip("Gambar CG adegan (GDD Asset List: Opening / Closing CG). Kosong = pakai warna latar")]
     public Sprite cg;
     public Color backgroundColor = new Color(0.08f, 0.12f, 0.09f);
-    [Tooltip("Layar bergetar saat baris ini muncul (misal suara ledakan)")]
+    [Tooltip("Ledakan: layar bergetar keras + ledakan oranye + suara ledakan")]
     public bool shake = false;
+
+    [Header("Efek tambahan")]
+    [Tooltip("Pemain membuka mata: kelopak hitam terbuka pelan (sempat berkedip) & pandangan kabur dulu")]
+    public bool openEyes = false;
+    [Tooltip("Getar kecil (gemetar) tanpa ledakan")]
+    public bool tremble = false;
+    [Tooltip("Suara kebakaran terdengar selama baris ini")]
+    public bool fireAmbience = false;
+    [Tooltip("Suara hutan & kicau burung terdengar selama baris ini (dipakai di adegan good ending)")]
+    public bool forestAmbience = false;
+    [Tooltip("Video dari StreamingAssets sebagai latar, mis. Video/home-screen-after.mp4 (menutupi CG)")]
+    public string video = "";
+    [Tooltip("Musik berganti mulai baris ini (kosong = musik tetap)")]
+    public AudioClip music;
 }

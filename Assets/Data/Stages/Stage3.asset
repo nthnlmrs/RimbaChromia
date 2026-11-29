@@ -42,136 +42,108 @@ MonoBehaviour:
   - Kanan
   introDialogue: {fileID: 0}
   outroDialogue: {fileID: 11400000, guid: dfb28d343ccb9858edf9d1d99e47b8c2, type: 2}
+  lastWaveDialogue: {fileID: 11400000, guid: c0ad7b1a853e0b89c5fe6d19cf1e7783, type: 2}
   freeCost: 0
   isTutorial: 0
-  prepTime: 15
-  breakTime: 15
+  credits: "Gimersia 2026\n\n\n<color=#FFD24D>Game Designer</color>\nJocelyn Bratamijaya Wu\n\n<color=#FFD24D>Programmer</color>\nNathan Lamaris\nJoceline Sudigdo\n\n<color=#FFD24D>3D Artist</color>\nNayaka Abhipraya\n\n<color=#FFD24D>2D Artist</color>\nJocelyn Bratamijaya Wu\nMohammad Dicco Adriean Dinata\n\n\nThank you for protecting the forest."
+  prepTime: 20
+  breakTime: 20
   waves:
   - groups:
     - spawnPoint: 2
       enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 3
-      interval: 1.5
+      count: 4
+      interval: 1.8
       startDelay: 0
     - spawnPoint: 2
       enemy: {fileID: 11400000, guid: af5d893496f6ebb055d03a3ef51c4df8, type: 2}
-      count: 2
-      interval: 3
-      startDelay: 0
-    - spawnPoint: 2
-      enemy: {fileID: 11400000, guid: dcceaa13fc4c4bb2edecc9f3a1457251, type: 2}
       count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
     - spawnPoint: 3
       enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 6
-      interval: 1.5
-      startDelay: 0
+      count: 4
+      interval: 1.8
+      startDelay: 3
     - spawnPoint: 3
       enemy: {fileID: 11400000, guid: dcceaa13fc4c4bb2edecc9f3a1457251, type: 2}
       count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 6
-      interval: 1.5
-      startDelay: 0
+      count: 4
+      interval: 1.8
+      startDelay: 6
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: dcceaa13fc4c4bb2edecc9f3a1457251, type: 2}
       count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
   - groups:
     - spawnPoint: 2
+      enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
+      count: 3
+      interval: 1.8
+      startDelay: 0
+    - spawnPoint: 2
       enemy: {fileID: 11400000, guid: af5d893496f6ebb055d03a3ef51c4df8, type: 2}
-      count: 2
-      interval: 3
+      count: 1
+      interval: 4
       startDelay: 0
     - spawnPoint: 2
       enemy: {fileID: 11400000, guid: ee88cec3f5d44e72aac9bf87385075b4, type: 2}
-      count: 2
-      interval: 3
+      count: 1
+      interval: 4
       startDelay: 0
-    - spawnPoint: 2
+    - spawnPoint: 3
+      enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
+      count: 4
+      interval: 1.8
+      startDelay: 3
+    - spawnPoint: 3
       enemy: {fileID: 11400000, guid: dcceaa13fc4c4bb2edecc9f3a1457251, type: 2}
       count: 1
-      interval: 3
-      startDelay: 0
-    - spawnPoint: 3
-      enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 5
-      interval: 1.5
-      startDelay: 0
-    - spawnPoint: 3
-      enemy: {fileID: 11400000, guid: af5d893496f6ebb055d03a3ef51c4df8, type: 2}
-      count: 1
-      interval: 3
-      startDelay: 0
-    - spawnPoint: 3
-      enemy: {fileID: 11400000, guid: ee88cec3f5d44e72aac9bf87385075b4, type: 2}
-      count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 5
-      interval: 1.5
-      startDelay: 0
-    - spawnPoint: 1
-      enemy: {fileID: 11400000, guid: af5d893496f6ebb055d03a3ef51c4df8, type: 2}
-      count: 1
-      interval: 3
-      startDelay: 0
+      count: 4
+      interval: 1.8
+      startDelay: 6
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: ee88cec3f5d44e72aac9bf87385075b4, type: 2}
       count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
   - groups:
     - spawnPoint: 2
       enemy: {fileID: 11400000, guid: c593be288d5b91985fbf0bc2aeaf5f1f, type: 2}
       count: 1
       interval: 3
-      startDelay: 0
+      startDelay: 4
     - spawnPoint: 3
       enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 6
-      interval: 1.5
+      count: 4
+      interval: 1.8
       startDelay: 0
     - spawnPoint: 3
       enemy: {fileID: 11400000, guid: dcceaa13fc4c4bb2edecc9f3a1457251, type: 2}
       count: 1
-      interval: 3
-      startDelay: 0
-    - spawnPoint: 3
-      enemy: {fileID: 11400000, guid: af5d893496f6ebb055d03a3ef51c4df8, type: 2}
-      count: 1
-      interval: 3
-      startDelay: 0
-    - spawnPoint: 3
-      enemy: {fileID: 11400000, guid: ee88cec3f5d44e72aac9bf87385075b4, type: 2}
-      count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: 51caf4ceeb5cca30c6139a337004058f, type: 2}
-      count: 6
-      interval: 1.5
-      startDelay: 0
-    - spawnPoint: 1
-      enemy: {fileID: 11400000, guid: dcceaa13fc4c4bb2edecc9f3a1457251, type: 2}
-      count: 1
-      interval: 3
-      startDelay: 0
+      count: 4
+      interval: 1.8
+      startDelay: 2
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: af5d893496f6ebb055d03a3ef51c4df8, type: 2}
       count: 1
-      interval: 3
+      interval: 4
       startDelay: 0
     - spawnPoint: 1
       enemy: {fileID: 11400000, guid: ee88cec3f5d44e72aac9bf87385075b4, type: 2}
       count: 1
-      interval: 3
+      interval: 4
       startDelay: 0

@@ -29,12 +29,12 @@ public class TutorialGuide : MonoBehaviour
     {
         "Enemies come from the left toward The Wall. Drag the <b>Red Pillar [1]</b> card onto the <b>PATH</b> to block them.",
         "Nice! Now drag a <b>Blue Sprinkler [5]</b> onto the <b>GRASS</b> next to the path. It shoots enemies passing by.",
-        "We need insight to deploy towers. A <b>Yellow Beacon [3]</b> generates insight. Place it on the <b>GRASS</b>, far from the enemy spawn to keep it safe from fire.",
+        "We need insight to deploy towers, and it regenerates over time. A <b>Yellow Beacon [3]</b> generates more. Place it on the <b>GRASS</b>, far from the enemy spawn to avoid fire.",
         "Look, the grass is on fire! Don't panic. Place a <b>Green Sprout [4]</b>, it puts out fire from anywhere.",
         "The Red Pillar is damaged! Merge it with the same type to recover its HP: drag another <b>Red Pillar [1]</b> card onto it. Merged towers get stronger too.",
         "Red blocks, Orange surprises them with instant damage, Yellow makes insight, Green puts out fire, Blue hits one enemy, Purple hits an area. <b>Click a placed tower</b> to see its info (hover a card to see it before placing).",
         "Placed a tower in the wrong spot? <b>Hover over it and press X</b> to remove it. Careful: insight is <b>not</b> refunded. Try removing one tower now.",
-        "You're ready! Press <b>START NOW</b> or wait for the countdown. Protect The Wall!",
+        "I must protect the people inside The Wall, so I'll leave the rest to you. Press <b>START NOW</b> or wait for the countdown. Whatever happens, don't let them destroy The Wall!",
         "",
         "The next wave brings a <b>Walking Furnace</b> that throws burning rocks. Add more attackers and keep your Green alive!",
         ""

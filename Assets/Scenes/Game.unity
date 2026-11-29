@@ -772,8 +772,6 @@ MonoBehaviour:
   wallHealth: {fileID: 247439702}
   enemyPrefab: {fileID: 6589915451260836331, guid: 7fdd79a0d0198be48b3cf1f25ce093d5, type: 3}
   mainMenuScene: mainMenu
-  skipCountdownKey: 28
-  showDebugHud: 0
 --- !u!4 &1795559266
 Transform:
   m_ObjectHideFlags: 0
