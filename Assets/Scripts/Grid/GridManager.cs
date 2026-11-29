@@ -228,6 +228,13 @@ public class GridManager : MonoBehaviour
 
         HandleDragMerge(cellUnderCursor);
 
+        // Hapus tower yang sedang dipilih: Delete / Backspace (tanpa pengembalian insight)
+        if (Keyboard.current != null && !isPlacing && dragSource == null &&
+            (Keyboard.current.deleteKey.wasPressedThisFrame || Keyboard.current.backspaceKey.wasPressedThisFrame))
+        {
+            RemoveSelectedTower();
+        }
+
         if (Mouse.current.leftButton.wasPressedThisFrame && cellUnderCursor != null)
         {
             HandleCellClicked(cellUnderCursor);
@@ -264,6 +271,21 @@ public class GridManager : MonoBehaviour
             SelectCell(cell);
         }
         return placed;
+    }
+
+    /// <summary>
+    /// Hapus tower di tile yang sedang dipilih. Insight TIDAK dikembalikan.
+    /// Return true kalau ada tower yang dihapus.
+    /// </summary>
+    public bool RemoveSelectedTower()
+    {
+        Tower tower = selectedCell != null ? selectedCell.OccupyingTower : null;
+        if (tower == null) return false;
+
+        Debug.Log($"{tower.TowerName} (T{tower.TowerTier}) dihapus pemain di Cell ({selectedCell.Row}, {selectedCell.Column}). Insight tidak dikembalikan.");
+        tower.RemoveByPlayer();
+        ClearSelection();
+        return true;
     }
 
     public void ClearSelection()

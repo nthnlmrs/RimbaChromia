@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8718706ebc175ab193e23b2ec4f22e2, type: 3}
   m_Name: AudioLibrary
   m_EditorClassIdentifier: Assembly-CSharp::AudioLibrary
+  menuMusicBefore: {fileID: 8300000, guid: fe166d83552ae29bb9b868fbdb51f5c9, type: 3}
   menuMusic: {fileID: 8300000, guid: 4823685bd0535c7ce9b70c0a74230440, type: 3}
   gameplayMusic: {fileID: 8300000, guid: 5095492f22b6fa81116f5d869319a251, type: 3}
   musicVolume: 0.7
@@ -19,6 +20,7 @@ MonoBehaviour:
   forestAmbience: {fileID: 8300000, guid: 19c4f3d788798fc44bbb7805a087c498, type: 3}
   ambienceVolume: 0.2
   menuAmbienceVolume: 0.08
+  menuFireVolume: 0.3
   buttonClick: {fileID: 8300000, guid: cd2eab8f177d74bd45e598c0b204cc29, type: 3}
   cardSelect: {fileID: 8300000, guid: 2c7844937f1a4c748be3124d8414bdca, type: 3}
   towerHover: {fileID: 8300000, guid: 3a184c92336ddd948b3cdb9eab892b3d, type: 3}

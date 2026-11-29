@@ -34,6 +34,8 @@ public class AudioManager : MonoBehaviour
     private readonly Dictionary<AudioClip, float> lastPlayed = new Dictionary<AudioClip, float>();
     private bool waitingForStoryCue;
     private bool introPending;
+    private bool storyAfterCue; // cerita pembuka sudah lewat ledakan: musik "before" jalan sampai cerita selesai
+    private AudioClip ambienceClip;
     private Coroutine introRoutine;
     private readonly Dictionary<AudioClip, AudioClip> trimmed = new Dictionary<AudioClip, AudioClip>();
 
@@ -114,19 +116,37 @@ public class AudioManager : MonoBehaviour
     {
         if (library == null) return;
         waitingForStoryCue = false;
+        storyAfterCue = false;
         introPending = false;
         SetTyping(false);
         if (introRoutine != null) StopCoroutine(introRoutine);
         introRoutine = null;
         if (scene.name == MainMenuScene)
         {
-            ambienceTarget = library.menuAmbienceVolume;
-            PlayMusic(library.menuMusic);
+            // Home screen sebelum tamat = hutan terbakar (suara api), setelah tamat = suara hutan
+            bool burning = !GameProgress.Completed && library.fireIgnite != null;
+            ambienceClip = burning ? library.fireIgnite : library.forestAmbience;
+            ambienceTarget = burning ? library.menuFireVolume : library.menuAmbienceVolume;
+            PlayMusic(MenuMusic());
             return;
         }
+        ambienceClip = library.forestAmbience;
         ambienceTarget = library.ambienceVolume;
         introPending = true;
         introRoutine = StartCoroutine(StartGameplayMusicUnlessIntro());
+    }
+
+    /// <summary>Musik main menu: "before" sampai pemain menamatkan game, setelah itu Gymnopedie.</summary>
+    private AudioClip MenuMusic()
+    {
+        return !GameProgress.Completed && library.menuMusicBefore != null ? library.menuMusicBefore : library.menuMusic;
+    }
+
+    /// <summary>Main menu dibuka ulang (mis. status tamat berubah): pastikan musiknya sesuai.</summary>
+    public static void RefreshMenuMusic()
+    {
+        AudioManager m = Ensure();
+        if (m.library != null && SceneManager.GetActiveScene().name == MainMenuScene) m.PlayMusic(m.MenuMusic());
     }
 
     /// <summary>
@@ -162,22 +182,27 @@ public class AudioManager : MonoBehaviour
         m.PlayMusic(m.library.menuMusic);
     }
 
-    /// <summary>Momen dramatis di cerita (baris bergetar / ledakan): musik gameplay mulai, makin lama makin keras.</summary>
+    /// <summary>
+    /// Momen dramatis di cerita pembuka (BOOM): Gymnopedie berhenti, musik "home before" masuk
+    /// dan terus jalan sampai cerita selesai. Musik gameplay baru mulai setelah cerita.
+    /// </summary>
     public static void StoryCue()
     {
         AudioManager m = Ensure();
         if (!m.waitingForStoryCue || m.library == null) return;
         m.waitingForStoryCue = false;
-        m.ambienceTarget = m.library.ambienceVolume;
-        m.PlayMusic(m.library.gameplayMusic, fadeIn: 7f, fadeOut: 0.6f);
+        AudioClip tense = m.library.menuMusicBefore != null ? m.library.menuMusicBefore : m.library.gameplayMusic;
+        m.storyAfterCue = tense != m.library.gameplayMusic;
+        m.PlayMusic(tense, fadeIn: 2.5f, fadeOut: 0.4f);
     }
 
-    /// <summary>Cerita selesai tanpa ledakan: pastikan musik gameplay jalan.</summary>
+    /// <summary>Cerita pembuka selesai: musik gameplay jalan.</summary>
     public static void StoryFinished()
     {
         AudioManager m = Ensure();
-        if (!m.waitingForStoryCue || m.library == null) return;
+        if ((!m.waitingForStoryCue && !m.storyAfterCue) || m.library == null) return;
         m.waitingForStoryCue = false;
+        m.storyAfterCue = false;
         m.ambienceTarget = m.library.ambienceVolume;
         m.PlayMusic(m.library.gameplayMusic);
     }
@@ -185,7 +210,7 @@ public class AudioManager : MonoBehaviour
     private void ApplyVolume()
     {
         float musicBase = library == null ? 0.55f
-            : currentMusic != null && currentMusic == library.menuMusic ? library.menuMusicVolume : library.musicVolume;
+            : currentMusic != null && (currentMusic == library.menuMusic || currentMusic == library.menuMusicBefore) ? library.menuMusicVolume : library.musicVolume;
         if (musicSource != null) musicSource.volume = musicBase * GameSettings.MusicVolume * musicFadeLevel;
         if (sfxSource != null) sfxSource.volume = GameSettings.SoundVolume;
         if (typingSource != null) typingSource.volume = (library != null ? library.typingVolume : 0.35f) * GameSettings.SoundVolume;
@@ -216,12 +241,16 @@ public class AudioManager : MonoBehaviour
 
     private void UpdateAmbience()
     {
-        AudioClip clip = library != null ? library.forestAmbience : null;
-        ambienceLevel = Mathf.MoveTowards(ambienceLevel, clip != null ? ambienceTarget : 0f, Time.unscaledDeltaTime * 0.15f);
-        if (clip != null && ambienceLevel > 0.001f)
+        AudioClip clip = ambienceClip;
+        // Ganti jenis ambience (api <-> hutan): kecilkan dulu sampai hening, baru tukar klip
+        bool switching = ambienceSource.isPlaying && ambienceSource.clip != clip;
+        float target = clip != null && !switching ? ambienceTarget : 0f;
+        ambienceLevel = Mathf.MoveTowards(ambienceLevel, target, Time.unscaledDeltaTime * (switching ? 0.6f : 0.15f));
+        if (clip != null && (ambienceLevel > 0.001f || switching))
         {
-            if (ambienceSource.clip != clip) ambienceSource.clip = clip;
-            if (!ambienceSource.isPlaying) ambienceSource.Play();
+            if (switching && ambienceLevel <= 0.001f) ambienceSource.Stop();
+            if (ambienceSource.clip != clip && !ambienceSource.isPlaying) ambienceSource.clip = clip;
+            if (!ambienceSource.isPlaying && ambienceTarget > 0f) ambienceSource.Play();
         }
         else if (ambienceSource.isPlaying && ambienceLevel <= 0.001f)
         {

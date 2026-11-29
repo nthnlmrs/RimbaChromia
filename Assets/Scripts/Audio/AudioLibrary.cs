@@ -8,6 +8,9 @@ using UnityEngine;
 public class AudioLibrary : ScriptableObject
 {
     [Header("Musik (diputar berulang)")]
+    [Tooltip("Musik main menu SEBELUM pemain menamatkan game")]
+    public AudioClip menuMusicBefore;
+    [Tooltip("Musik main menu SETELAH tamat (Gymnopedie). Juga dipakai di cerita pembuka sebelum ledakan")]
     public AudioClip menuMusic;
     public AudioClip gameplayMusic;
     [Range(0f, 1f)] public float musicVolume = 0.7f;
@@ -20,6 +23,8 @@ public class AudioLibrary : ScriptableObject
     [Range(0f, 1f)] public float ambienceVolume = 0.2f;
     [Tooltip("Ambience di main menu & selama cerita (lebih kecil dari gameplay)")]
     [Range(0f, 1f)] public float menuAmbienceVolume = 0.08f;
+    [Tooltip("Suara api (klip Fire Ignite) di home screen sebelum tamat: hutan sedang terbakar")]
+    [Range(0f, 1f)] public float menuFireVolume = 0.3f;
 
     [Header("UI")]
     public AudioClip buttonClick;

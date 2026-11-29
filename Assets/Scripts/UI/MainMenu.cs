@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 /// <summary>
 /// Main menu (GDD Asset List: Homescreen background, Play, Exit, Title; Setting: volume slider).
@@ -38,14 +39,28 @@ public class MainMenu : MonoBehaviour
     private GameHUD.VolumeRow musicRow;
     private float introFade;
     private bool leaving;
+    private VideoPlayer videoPlayer;
+    private RawImage videoImage;
+    private RenderTexture videoTexture;
 
     private void Start()
     {
         Time.timeScale = 1f;
         SetupLightAndCamera();
-        // Ada gambar latar dari artist -> pakai itu; kalau belum, latar hutan 3D
+        // Latar: video home screen. Tanpa video -> gambar latar dari artist, kalau itu juga belum ada -> hutan 3D
         UISkin skin = UISkin.Current;
-        if (skin == null || skin.menuBackground == null) BuildEnvironment();
+        if (HasVideo(skin))
+        {
+            if (cam != null)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Color.black; // hitam sebentar sampai video siap
+            }
+        }
+        else if (skin == null || skin.menuBackground == null)
+        {
+            BuildEnvironment();
+        }
         BuildUI();
     }
 
@@ -176,11 +191,30 @@ public class MainMenu : MonoBehaviour
             menuGroup.alpha = introFade;
         }
 
+        // Video latar muncul pelan begitu frame pertama siap (sebelumnya terlihat gambar latar biasa)
+        if (videoImage != null && videoPlayer != null && videoPlayer.isPlaying && videoPlayer.frame > 0)
+        {
+            Color c = videoImage.color;
+            c.a = Mathf.MoveTowards(c.a, 1f, Time.unscaledDeltaTime * 2f);
+            videoImage.color = c;
+        }
+
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && settingsOverlay != null && settingsOverlay.activeSelf)
         {
             settingsOverlay.SetActive(false);
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Debug: F9 = tukar status tamat (cek home screen before / after)
+        if (keyboard != null && keyboard.f9Key.wasPressedThisFrame && !leaving)
+        {
+            GameProgress.Completed = !GameProgress.Completed;
+            Debug.Log($"GameProgress.Completed = {GameProgress.Completed}");
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            AudioManager.RefreshMenuMusic();
+        }
+#endif
     }
 
     // ------------------------------------------------------------------
@@ -197,7 +231,7 @@ public class MainMenu : MonoBehaviour
         menuGroup = canvas.gameObject.AddComponent<CanvasGroup>();
         menuGroup.alpha = 0f;
 
-        if (skin != null && skin.menuBackground != null)
+        if (!HasVideo(skin) && skin != null && skin.menuBackground != null)
         {
             // Latar lukisan layar penuh (dipotong menyesuaikan rasio layar, tidak gepeng)
             Image bg = UIKit.Panel("Background", root, Color.white, false);
@@ -208,19 +242,11 @@ public class MainMenu : MonoBehaviour
             bg.transform.SetAsFirstSibling();
         }
 
+        BuildVideoBackground(root, skin);
+
         // Gelap tipis di kiri supaya logo & tombol terbaca
         Image shade = UIKit.Panel("Shade", root, new Color(0f, 0f, 0f, 0.18f), false);
         UIKit.Stretch(shade.rectTransform);
-
-        // Taduh di kanan bawah, bernapas pelan
-        if (skin != null && skin.menuCharacter != null)
-        {
-            Image taduh = UIKit.ArtImage("Taduh", root, skin.menuCharacter, 1f);
-            float h = 520f;
-            Vector2 size = new Vector2(h * skin.menuCharacter.rect.width / skin.menuCharacter.rect.height, h);
-            UIKit.Place(taduh.rectTransform, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-330f, 30f), size);
-            taduh.gameObject.AddComponent<MenuIdleBob>();
-        }
 
         // Logo kiri atas (sesuai mockup Home UI)
         if (skin != null && skin.menuLogo != null)
@@ -325,6 +351,61 @@ public class MainMenu : MonoBehaviour
     private void OnDestroy()
     {
         GameSettings.OnChanged -= RefreshVolume;
+        if (videoTexture != null)
+        {
+            videoTexture.Release();
+            Destroy(videoTexture);
+        }
+    }
+
+    /// <summary>
+    /// Video home screen layar penuh (dipotong menyesuaikan rasio layar). Belum tamat = video "before",
+    /// sudah tamat = video "after". Diputar dari StreamingAssets lewat URL supaya jalan juga di build Web.
+    /// </summary>
+    private static string VideoFile(UISkin skin)
+    {
+        if (skin == null) return null;
+        return GameProgress.Completed ? skin.menuVideoAfter : skin.menuVideoBefore;
+    }
+
+    private static bool HasVideo(UISkin skin) => !string.IsNullOrEmpty(VideoFile(skin));
+
+    private void BuildVideoBackground(RectTransform root, UISkin skin)
+    {
+        string file = VideoFile(skin);
+        if (string.IsNullOrEmpty(file)) return;
+
+        GameObject go = new GameObject("Background Video", typeof(RectTransform), typeof(RawImage));
+        go.transform.SetParent(root, false);
+        videoImage = go.GetComponent<RawImage>();
+        videoImage.raycastTarget = false;
+        videoImage.color = new Color(1f, 1f, 1f, 0f);
+        UIKit.Stretch(videoImage.rectTransform);
+        AspectRatioFitter fit = go.AddComponent<AspectRatioFitter>();
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fit.aspectRatio = 16f / 9f;
+
+        videoPlayer = go.AddComponent<VideoPlayer>();
+        videoPlayer.playOnAwake = false;
+        videoPlayer.isLooping = true;
+        videoPlayer.source = VideoSource.Url;
+        videoPlayer.url = System.IO.Path.Combine(Application.streamingAssetsPath, file);
+        videoPlayer.audioOutputMode = VideoAudioOutputMode.None; // musik menu dari AudioManager
+        videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+        videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
+        videoPlayer.skipOnDrop = true;
+        videoPlayer.prepareCompleted += player =>
+        {
+            int w = Mathf.Max(16, (int)player.width);
+            int h = Mathf.Max(16, (int)player.height);
+            videoTexture = new RenderTexture(w, h, 0);
+            player.targetTexture = videoTexture;
+            videoImage.texture = videoTexture;
+            fit.aspectRatio = (float)w / h;
+            player.Play();
+        };
+        videoPlayer.errorReceived += (player, message) => Debug.LogWarning($"Video home screen gagal diputar: {message}");
+        videoPlayer.Prepare();
     }
 
     private void RefreshVolume()
@@ -364,26 +445,6 @@ public class MainMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
-    }
-}
-
-/// <summary>Gerak naik-turun pelan (karakter "bernapas").</summary>
-public class MenuIdleBob : MonoBehaviour
-{
-    private RectTransform rt;
-    private Vector2 basePosition;
-
-    private void Start()
-    {
-        rt = (RectTransform)transform;
-        basePosition = rt.anchoredPosition;
-    }
-
-    private void Update()
-    {
-        float t = Time.unscaledTime;
-        rt.anchoredPosition = basePosition + new Vector2(0f, Mathf.Sin(t * 1.6f) * 6f);
-        rt.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 1.6f + 0.6f) * 0.012f, 1f);
     }
 }
 

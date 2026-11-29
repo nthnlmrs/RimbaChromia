@@ -23,6 +23,11 @@ public class TowerInfoPanel : MonoBehaviour
     private TowerData shownData;
     private float refreshTimer;
 
+    private const float ConfirmWindow = 2f;
+    private RectTransform removeRoot;
+    private TextMeshProUGUI removeLabel;
+    private float confirmTimer;
+
     public void Build(GridManager gridManager, RectTransform canvasRoot)
     {
         grid = gridManager;
@@ -38,6 +43,8 @@ public class TowerInfoPanel : MonoBehaviour
         hpText = UIKit.ArtLabel("HP Value", panel, "", ValueFontSize, TextAlignmentOptions.Left, Color.white);
         atkText.richText = true;
         hpText.richText = true;
+
+        BuildRemoveButton();
 
         panel.gameObject.SetActive(false);
     }
@@ -61,7 +68,15 @@ public class TowerInfoPanel : MonoBehaviour
         {
             if (panel.gameObject.activeSelf) panel.gameObject.SetActive(false);
             shownTower = null;
+            confirmTimer = 0f;
             return;
+        }
+
+        // Konfirmasi hapus kedaluwarsa -> kembali ke label biasa
+        if (confirmTimer > 0f)
+        {
+            confirmTimer -= Time.unscaledDeltaTime;
+            if (confirmTimer <= 0f) SetRemoveLabel(false);
         }
 
         if (!panel.gameObject.activeSelf) panel.gameObject.SetActive(true);
@@ -69,6 +84,11 @@ public class TowerInfoPanel : MonoBehaviour
         // Ganti art kalau tower / tier berganti, angka diperbarui tiap 0.25 detik
         if (tower != shownTower || tower.Data != shownData)
         {
+            if (tower != shownTower)
+            {
+                confirmTimer = 0f;
+                SetRemoveLabel(false);
+            }
             shownTower = tower;
             shownData = tower.Data;
             ApplyArt(info);
@@ -83,6 +103,50 @@ public class TowerInfoPanel : MonoBehaviour
         }
 
         Position(tower);
+    }
+
+    /// <summary>Tombol X kayu di pojok kanan-atas panel + label. Hapus tower tanpa pengembalian insight.</summary>
+    private void BuildRemoveButton()
+    {
+        UISkin skin = UISkin.Current;
+        removeRoot = UIKit.Rect("Remove Tower", panel);
+        UIKit.Place(removeRoot, new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-6f, -6f), new Vector2(150f, 90f));
+
+        Button button = skin != null && skin.exitNormal != null
+            ? UIKit.ArtButton("Button", removeRoot, skin.exitNormal, skin.exitPressed, UIKit.ArtScale, OnRemoveClicked)
+            : UIKit.Button("Button", removeRoot, "X", 26f, OnRemoveClicked);
+        RectTransform rt = (RectTransform)button.transform;
+        UIKit.Place(rt, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(48f, 48f));
+        Image image = button.GetComponent<Image>();
+        if (image != null) image.preserveAspect = true;
+
+        removeLabel = UIKit.ArtLabel("Label", removeRoot, "", 20f);
+        UIKit.Place(removeLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(150f, 26f));
+        removeLabel.raycastTarget = false;
+        SetRemoveLabel(false);
+    }
+
+    private void SetRemoveLabel(bool confirming)
+    {
+        if (removeLabel == null) return;
+        removeLabel.text = confirming ? "CLICK AGAIN" : "REMOVE";
+        removeLabel.color = confirming ? new Color(1f, 0.55f, 0.45f) : UIKit.ArtText;
+    }
+
+    private void OnRemoveClicked()
+    {
+        if (grid == null) return;
+        if (confirmTimer <= 0f)
+        {
+            // Klik pertama: minta konfirmasi (insight tidak dikembalikan, jadi jangan sampai salah klik)
+            confirmTimer = ConfirmWindow;
+            SetRemoveLabel(true);
+            return;
+        }
+
+        confirmTimer = 0f;
+        SetRemoveLabel(false);
+        grid.RemoveSelectedTower();
     }
 
     private void ApplyArt(TowerInfoArt info)

@@ -577,6 +577,14 @@ public class Tower : MonoBehaviour
         OnHealthChanged?.Invoke(currentHP, MaxHP);
     }
 
+    /// <summary>Pemain menghapus tower ini sendiri. Insight TIDAK dikembalikan. Efek & suara sama seperti hancur.</summary>
+    public void RemoveByPlayer()
+    {
+        if (currentHP <= 0f) return;
+        currentHP = 0f;
+        Die();
+    }
+
     private void Die()
     {
         if (occupiedCell != null)

@@ -48,7 +48,17 @@ public class UISkin : ScriptableObject
     public Sprite[] waveCountdown = new Sprite[3];
     public WavePlateArt[] wavePlates = new WavePlateArt[0];
 
+    [Header("Kursor")]
+    [Tooltip("Tekstur kursor (import type: Cursor). Kosong = kursor bawaan OS")]
+    public Texture2D cursor;
+    [Tooltip("Titik klik kursor, relatif 0..1 dari pojok KIRI-ATAS gambar (ujung panah)")]
+    public Vector2 cursorHotspot = new Vector2(0.2f, 0.17f);
+
     [Header("Main menu")]
+    [Tooltip("Video latar home screen sebelum pemain menamatkan game (path di dalam Assets/StreamingAssets)")]
+    public string menuVideoBefore = "Video/home-screen-before.mp4";
+    [Tooltip("Video latar home screen setelah pemain menamatkan game (path di dalam Assets/StreamingAssets)")]
+    public string menuVideoAfter = "Video/home-screen-after.mp4";
     [Tooltip("Gambar latar layar penuh (1920x1080). Kosong = latar hutan 3D")]
     public Sprite menuBackground;
     public Sprite menuLogo;

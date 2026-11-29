@@ -3,6 +3,7 @@ AUDIO CREDITS
 Music (cozy-tunes, see Licenses/cozy-tunes License Agreement.pdf):
 - Main Menu: Gymnopedie No.1
 - Gameplay: Tales from the Vienna Woods
+- Main Menu (before finishing the game): Home Before
 - Minuet / Minuet (Slower): not used yet
 
 Sound effects (Pixabay):

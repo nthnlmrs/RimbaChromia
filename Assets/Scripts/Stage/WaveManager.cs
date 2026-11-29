@@ -326,6 +326,7 @@ public class WaveManager : MonoBehaviour
             EnterState(StageState.Victory, 0f);
             Debug.Log($"=== VICTORY! {currentStage.stageName} selesai ===");
             Time.timeScale = 0f;
+            if (!HasNextStage) GameProgress.Completed = true; // home screen & musik menu berganti ke versi "after"
 
             // GDD: Ending (visual novel) setelah stage terakhir. Panel hasil muncul setelah cerita selesai.
             // Stage terakhir: lanjut credit bergulir setelah cerita
