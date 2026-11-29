@@ -57,7 +57,7 @@ public class FireManager : MonoBehaviour
     [SerializeField] private bool enableDebugControls = true;
     [Tooltip("Tahan F lalu klik/tekan: sulut api / naikkan level di tile bawah kursor")]
     [SerializeField] private Key debugIgniteKey = Key.F;
-    [SerializeField] private Key debugExtinguishKey = Key.X;
+    [SerializeField] private Key debugExtinguishKey = Key.G;
     [SerializeField] private Key debugTogglePauseKey = Key.P;
     [SerializeField] private bool logFireEvents = false;
 

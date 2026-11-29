@@ -218,6 +218,9 @@ public class PixelBillboard : MonoBehaviour
     private Color color;
     private Camera cam;
 
+    /// <summary>false = tidak dipudarkan di akhir (spritesheet yang sudah memudar sendiri).</summary>
+    public bool FadeOut { get; set; } = true;
+
     public static PixelBillboard Spawn(Vector3 position, Sprite[] frames, float fps, float scale, Color color,
         float life = -1f, Vector3 velocity = default, float gravity = 0f)
     {
@@ -283,7 +286,7 @@ public class PixelBillboard : MonoBehaviour
 
         // Memudar di 40% akhir umur
         Color c = color;
-        c.a *= Mathf.Clamp01((life - age) / (life * 0.4f));
+        if (FadeOut) c.a *= Mathf.Clamp01((life - age) / (life * 0.4f));
         spriteRenderer.color = c;
 
         Face();

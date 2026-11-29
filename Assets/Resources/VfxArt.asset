@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd72faab38f766f48af588440bc8d9ec, type: 3}
+  m_Name: VfxArt
+  m_EditorClassIdentifier: Assembly-CSharp::VfxArt
+  blueShot: {fileID: 2800000, guid: 570dee40576973f4593099c0f31e1710, type: 3}
+  greenShot: {fileID: 2800000, guid: 9e5d0b4ee15d63b418d1876f59338329, type: 3}
+  shotFps: 12
+  shotScale: 0.9
+  purpleAttack: {fileID: 2800000, guid: 9a80e6cfafaf75741a8ac0be5389a419, type: 3}
+  purpleFps: 14
+  orangeExplosion: {fileID: 2800000, guid: 6288e4e8598f815459c9149c0a32bd55, type: 3}
+  explosionFps: 16

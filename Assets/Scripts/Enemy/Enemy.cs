@@ -339,6 +339,7 @@ public class Enemy : MonoBehaviour
     private void ApplyData(EnemyData enemyData)
     {
         data = enemyData;
+        AudioManager.Warm(data != null ? data.attackSound : null); // siap diputar tanpa jeda saat menyerang
         maxHP = data.maxHP;
         attackDamage = data.attackDamage;
         attackCooldown = data.attackCooldown;

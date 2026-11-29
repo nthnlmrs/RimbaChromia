@@ -92,11 +92,41 @@ public static class TowerVfx
         GameObject go = new GameObject("Vfx_Projectile");
         go.transform.position = from;
 
-        // Bola air pixel (Blue Sprinkler menyemprotkan air)
+        // Tetes air dari artist (VfxArt.blueShot); kalau belum ada, bola air pixel buatan kode
         Color water = Color.Lerp(color, PixelVfx.WaterBlue, 0.5f);
-        PixelBillboard.Attach(go, PixelArt.Orb(water), 1.2f);
+        VfxArt art = VfxArt.Current;
+        Sprite[] frames = art != null ? VfxArt.Slice(art.blueShot) : null;
+        if (frames != null) VfxShotSprite.Attach(go, frames, art.shotFps, art.shotScale);
+        else PixelBillboard.Attach(go, PixelArt.Orb(water), 1.2f);
 
         go.AddComponent<VfxProjectile>().Init(target, damage, water);
+    }
+
+    /// <summary>
+    /// Peluru spritesheet yang terbang lurus ke sebuah titik (mis. tetes air Green ke tile terbakar).
+    /// onHit dipanggil saat sampai. Return false kalau sheet kosong (pemanggil pakai efek lama).
+    /// </summary>
+    public static bool Shot(Vector3 from, Vector3 to, Texture2D sheet, Color trailColor, System.Action onHit)
+    {
+        VfxArt art = VfxArt.Current;
+        Sprite[] frames = art != null ? VfxArt.Slice(sheet) : null;
+        if (frames == null) return false;
+
+        GameObject go = new GameObject("Vfx_Shot");
+        go.transform.position = from;
+        VfxShotSprite.Attach(go, frames, art.shotFps, art.shotScale);
+        go.AddComponent<VfxPointShot>().Init(to, trailColor, onHit);
+        return true;
+    }
+
+    /// <summary>Animasi spritesheet sekali main (ledakan, serangan area). Return false kalau sheet kosong.</summary>
+    public static bool PlaySheet(Vector3 position, Texture2D sheet, float fps, float scale)
+    {
+        Sprite[] frames = VfxArt.Slice(sheet);
+        if (frames == null) return false;
+        PixelBillboard b = PixelBillboard.Spawn(position, frames, fps, scale, Color.white);
+        b.FadeOut = false; // frame terakhir sheet sudah memudar sendiri
+        return true;
     }
 
     /// <summary>
@@ -300,6 +330,98 @@ public class VfxProjectile : MonoBehaviour
             AudioManager.BlueSplash();
             PixelVfx.Burst(destination, PixelArt.BurstStyle.Water, color, 0.7f); // cipratan
             PixelVfx.Debris(destination, color, 4, 1f);
+            Destroy(gameObject);
+        }
+    }
+}
+
+/// <summary>
+/// Sprite peluru beranimasi (menempel di objek peluru). Ujung kepala gambar (bawah) selalu mengarah
+/// ke arah terbang di layar, dan tetap sejajar bidang kamera.
+/// </summary>
+public class VfxShotSprite : MonoBehaviour
+{
+    private SpriteRenderer spriteRenderer;
+    private Sprite[] frames;
+    private float fps;
+    private float time;
+    private Vector3 lastPosition;
+    private float angle;
+    private bool hasLast;
+    private Camera cam;
+
+    public static VfxShotSprite Attach(GameObject owner, Sprite[] frames, float fps, float scale)
+    {
+        GameObject go = new GameObject("Shot Sprite");
+        go.transform.SetParent(owner.transform, false);
+        go.transform.localScale = Vector3.one * scale;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sharedMaterial = SpriteMaterials.DefaultSprite;
+        sr.sortingOrder = 20;
+        sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        sr.sprite = frames[0];
+
+        VfxShotSprite shot = go.AddComponent<VfxShotSprite>();
+        shot.spriteRenderer = sr;
+        shot.frames = frames;
+        shot.fps = fps;
+        return shot;
+    }
+
+    private void LateUpdate()
+    {
+        time += Time.deltaTime;
+        if (frames.Length > 1 && fps > 0f) spriteRenderer.sprite = frames[Mathf.FloorToInt(time * fps) % frames.Length];
+
+        if (cam == null) cam = Camera.main;
+        if (cam == null) return;
+
+        Vector3 position = transform.position;
+        if (hasLast)
+        {
+            Vector3 delta = cam.transform.InverseTransformDirection(position - lastPosition);
+            if (delta.sqrMagnitude > 1e-8f) angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg + 90f; // bawah gambar = depan
+        }
+        lastPosition = position;
+        hasLast = true;
+        transform.rotation = cam.transform.rotation * Quaternion.Euler(0f, 0f, angle);
+    }
+}
+
+/// <summary>Peluru yang terbang lurus ke satu titik lalu memanggil onHit (tetes air Green).</summary>
+public class VfxPointShot : MonoBehaviour
+{
+    private const float Speed = 11f;
+    private const float MaxLifetime = 4f;
+
+    private Vector3 destination;
+    private Color trailColor;
+    private System.Action onHit;
+    private float lifetime;
+    private float trailTimer;
+
+    public void Init(Vector3 to, Color trail, System.Action hit)
+    {
+        destination = to;
+        trailColor = trail;
+        onHit = hit;
+    }
+
+    private void Update()
+    {
+        lifetime += Time.deltaTime;
+        transform.position = Vector3.MoveTowards(transform.position, destination, Speed * Time.deltaTime);
+
+        trailTimer -= Time.deltaTime;
+        if (trailTimer <= 0f)
+        {
+            trailTimer = 0.04f;
+            PixelBillboard.Spawn(transform.position, PixelArt.Square(2), 1f, Color.Lerp(trailColor, Color.white, 0.4f), 0.25f, Vector3.zero, 2f);
+        }
+
+        if ((transform.position - destination).sqrMagnitude < 0.0025f || lifetime > MaxLifetime)
+        {
+            onHit?.Invoke();
             Destroy(gameObject);
         }
     }

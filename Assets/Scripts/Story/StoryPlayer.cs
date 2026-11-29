@@ -188,8 +188,31 @@ public class StoryPlayer : MonoBehaviour
         if (line.shake)
         {
             shakeTimer = 0.45f;
+            SpawnExplosions();
             AudioManager.Explosion(); // GDD: "(bunyi ledakan)"
             AudioManager.StoryCue();  // musik gameplay mulai membangun setelah ledakan
+        }
+    }
+
+    /// <summary>BOOM: beberapa ledakan oranye (sprite artist) muncul bergantian di layar, di depan gambar cerita.</summary>
+    private void SpawnExplosions()
+    {
+        VfxArt art = VfxArt.Current;
+        Sprite[] frames = art != null ? VfxArt.Slice(art.orangeExplosion) : null;
+        if (frames == null) return;
+
+        int index = cg != null ? cg.transform.GetSiblingIndex() + 1 : 1; // di atas CG, di bawah kotak dialog
+        Spawn(new Vector2(0f, 60f), 620f, 0f);
+        Spawn(new Vector2(-430f, -10f), 380f, 0.12f);
+        Spawn(new Vector2(450f, 130f), 440f, 0.24f);
+
+        void Spawn(Vector2 position, float size, float delay)
+        {
+            Image image = UIKit.Panel("Explosion", shakeRoot, Color.white, false);
+            image.raycastTarget = false;
+            UIKit.Place(image.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(size, size));
+            image.transform.SetSiblingIndex(index);
+            image.gameObject.AddComponent<UISheetAnimation>().Play(frames, art.explosionFps, delay);
         }
     }
 
@@ -283,5 +306,40 @@ public class StoryPlayer : MonoBehaviour
             IsPlaying = false;
             Time.timeScale = previousTimeScale;
         }
+    }
+}
+
+/// <summary>Animasi spritesheet di UI, sekali main lalu hilang (waktu nyata: tetap jalan saat game dijeda).</summary>
+public class UISheetAnimation : MonoBehaviour
+{
+    private Image image;
+    private Sprite[] frames;
+    private float fps;
+    private float time;
+
+    public void Play(Sprite[] sheetFrames, float framesPerSecond, float delay = 0f)
+    {
+        image = GetComponent<Image>();
+        frames = sheetFrames;
+        fps = Mathf.Max(1f, framesPerSecond);
+        time = -delay;
+        image.sprite = frames[0];
+        image.enabled = delay <= 0f;
+    }
+
+    private void Update()
+    {
+        if (image == null || frames == null) return;
+        time += Time.unscaledDeltaTime;
+        if (time < 0f) return;
+
+        int frame = Mathf.FloorToInt(time * fps);
+        if (frame >= frames.Length)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        image.enabled = true;
+        image.sprite = frames[frame];
     }
 }

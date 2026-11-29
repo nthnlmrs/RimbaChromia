@@ -228,11 +228,11 @@ public class GridManager : MonoBehaviour
 
         HandleDragMerge(cellUnderCursor);
 
-        // Hapus tower yang sedang dipilih: Delete / Backspace (tanpa pengembalian insight)
+        // Hapus tower yang sedang disorot kursor: tombol X (atau Delete). Insight tidak dikembalikan
         if (Keyboard.current != null && !isPlacing && dragSource == null &&
-            (Keyboard.current.deleteKey.wasPressedThisFrame || Keyboard.current.backspaceKey.wasPressedThisFrame))
+            (Keyboard.current[removeTowerKey].wasPressedThisFrame || Keyboard.current.deleteKey.wasPressedThisFrame))
         {
-            RemoveSelectedTower();
+            RemoveHoveredTower();
         }
 
         if (Mouse.current.leftButton.wasPressedThisFrame && cellUnderCursor != null)
@@ -273,18 +273,23 @@ public class GridManager : MonoBehaviour
         return placed;
     }
 
+    [Tooltip("Tombol untuk menghapus tower yang sedang disorot kursor (tanpa pengembalian insight)")]
+    [SerializeField] private Key removeTowerKey = Key.X;
+
     /// <summary>
-    /// Hapus tower di tile yang sedang dipilih. Insight TIDAK dikembalikan.
+    /// Hapus tower yang sedang disorot kursor. Insight TIDAK dikembalikan.
     /// Return true kalau ada tower yang dihapus.
     /// </summary>
-    public bool RemoveSelectedTower()
+    public bool RemoveHoveredTower()
     {
-        Tower tower = selectedCell != null ? selectedCell.OccupyingTower : null;
+        Tower tower = highlightedTower;
         if (tower == null) return false;
 
-        Debug.Log($"{tower.TowerName} (T{tower.TowerTier}) dihapus pemain di Cell ({selectedCell.Row}, {selectedCell.Column}). Insight tidak dikembalikan.");
+        GridCell cell = tower.OccupiedCell;
+        Debug.Log($"{tower.TowerName} (T{tower.TowerTier}) dihapus pemain. Insight tidak dikembalikan.");
+        if (cell != null && cell == selectedCell) ClearSelection(); // panel info tower ikut tertutup
         tower.RemoveByPlayer();
-        ClearSelection();
+        highlightedTower = null;
         return true;
     }
 
@@ -590,7 +595,7 @@ public class GridManager : MonoBehaviour
     }
 
     /// <summary>Tower di bawah kursor diberi garis tepi putih (tower yang sedang di-drag tidak).</summary>
-    private const float TowerHoverSoundDelay = 0.18f; // kursor cuma lewat sebentar = tanpa suara
+    private const float TowerHoverSoundDelay = 0.12f; // kursor cuma lewat sebentar = tanpa suara
     private float towerHoverSince;
     private bool towerHoverSoundPlayed;
 

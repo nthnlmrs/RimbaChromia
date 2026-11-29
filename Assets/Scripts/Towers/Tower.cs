@@ -202,7 +202,13 @@ public class Tower : MonoBehaviour
 
         TowerVfx.Pulse(occupiedCell.transform.position, AreaSize(data.trapDamageArea), TowerVfx.ColorOf(data.color), 0.4f);
         AudioManager.Explosion();
-        PixelVfx.Burst(transform.position + Vector3.up * 0.35f, PixelArt.BurstStyle.Fire, TowerVfx.ColorOf(data.color), 1.4f + 0.3f * (data.tier - 1));
+        // Ledakan oranye dari artist (tier lebih tinggi = lebih besar); fallback efek pixel buatan kode
+        VfxArt art = VfxArt.Current;
+        float boom = 1.6f + 0.45f * (data.tier - 1);
+        if (art == null || !TowerVfx.PlaySheet(transform.position + Vector3.up * boom * 0.42f, art.orangeExplosion, art.explosionFps, boom))
+        {
+            PixelVfx.Burst(transform.position + Vector3.up * 0.35f, PixelArt.BurstStyle.Fire, TowerVfx.ColorOf(data.color), 1.4f + 0.3f * (data.tier - 1));
+        }
         PixelVfx.Debris(transform.position + Vector3.up * 0.2f, new Color(0.55f, 0.35f, 0.2f), 6, 1.6f);
 
         // Trap SEKALI PAKAI: setelah meledak langsung habis (tier lebih tinggi = ledakan lebih besar)
@@ -254,9 +260,24 @@ public class Tower : MonoBehaviour
 
         actionTimer = 0f;
         FaceTowards(target.transform.position);
-        if (fire.ReduceFire(target, data.fireReducePerShot)) AudioManager.FireOut();
-        ShowBeam(target.transform.position + Vector3.up * 0.1f);
-        PixelVfx.Sparkles(target.transform.position + Vector3.up * 0.25f, PixelVfx.HealGreen, 4, 0.3f, 0.7f);
+
+        // Tetes air hijau dari artist terbang ke api, api berkurang saat kena. Tanpa sheet: beam langsung seperti dulu.
+        int reduce = data.fireReducePerShot;
+        Vector3 hitPoint = target.transform.position + Vector3.up * 0.1f;
+        VfxArt art = VfxArt.Current;
+        bool shot = art != null && TowerVfx.Shot(MuzzlePosition, hitPoint, art.greenShot, PixelVfx.HealGreen, () =>
+        {
+            if (target == null) return;
+            if (fire != null && fire.ReduceFire(target, reduce)) AudioManager.FireOut();
+            PixelVfx.Burst(hitPoint, PixelArt.BurstStyle.Water, PixelVfx.HealGreen, 0.7f);
+            PixelVfx.Sparkles(target.transform.position + Vector3.up * 0.25f, PixelVfx.HealGreen, 4, 0.3f, 0.7f);
+        });
+        if (!shot)
+        {
+            if (fire.ReduceFire(target, reduce)) AudioManager.FireOut();
+            ShowBeam(hitPoint);
+            PixelVfx.Sparkles(target.transform.position + Vector3.up * 0.25f, PixelVfx.HealGreen, 4, 0.3f, 0.7f);
+        }
     }
 
     private void HandleHealAura(float dt)
@@ -355,10 +376,19 @@ public class Tower : MonoBehaviour
         }
 
         TowerVfx.Pulse(occupiedCell.transform.position, cellSize * 5f, TowerVfx.ColorOf(data.color), 0.45f);
-        PixelVfx.Burst(MuzzlePosition, PixelArt.BurstStyle.Magic, TowerVfx.ColorOf(data.color), 1.2f); // dari bola ungu
+        // Serangan ungu dari artist: besar di bola tower + kecil di tiap musuh yang kena
+        VfxArt art = VfxArt.Current;
+        if (art == null || !TowerVfx.PlaySheet(MuzzlePosition, art.purpleAttack, art.purpleFps, cellSize * 2.4f))
+        {
+            PixelVfx.Burst(MuzzlePosition, PixelArt.BurstStyle.Magic, TowerVfx.ColorOf(data.color), 1.2f); // dari bola ungu
+        }
         foreach (Enemy hit in enemyBuffer)
         {
-            PixelVfx.Sparkles(hit.transform.position + Vector3.up * 0.3f, TowerVfx.ColorOf(data.color), 2, 0.15f, 0.5f);
+            Vector3 at = hit.transform.position + Vector3.up * (hit.VisualHeight * 0.5f);
+            if (art == null || !TowerVfx.PlaySheet(at, art.purpleAttack, art.purpleFps, 1.1f))
+            {
+                PixelVfx.Sparkles(hit.transform.position + Vector3.up * 0.3f, TowerVfx.ColorOf(data.color), 2, 0.15f, 0.5f);
+            }
         }
     }
 

@@ -21,7 +21,9 @@ public class AudioManager : MonoBehaviour
 
     private AudioLibrary library;
     private AudioSource musicSource;
-    private AudioSource sfxSource;
+    private const int SfxVoices = 16;
+    private readonly AudioSource[] sfxPool = new AudioSource[SfxVoices];
+    private int nextSfx;
     private AudioSource fireLoop;
     private AudioSource ambienceSource;
     private AudioSource typingSource;
@@ -71,9 +73,18 @@ public class AudioManager : MonoBehaviour
         musicSource.spatialBlend = 0f;
         musicSource.ignoreListenerPause = true;
 
-        sfxSource = gameObject.AddComponent<AudioSource>();
-        sfxSource.playOnAwake = false;
-        sfxSource.spatialBlend = 0f;
+        // Prioritas (0 = paling penting): efek suara > musik > loop latar. Kalau voice audio Unity penuh,
+        // yang dikorbankan loop latar, bukan suara aksi pemain, jadi efek suara tidak pernah "masuk telat".
+        musicSource.priority = 32;
+        for (int i = 0; i < SfxVoices; i++)
+        {
+            AudioSource s = gameObject.AddComponent<AudioSource>();
+            s.playOnAwake = false;
+            s.spatialBlend = 0f;
+            s.priority = 0;
+            s.loop = false;
+            sfxPool[i] = s;
+        }
 
         // Suara api: berulang terus, volume mengikuti banyaknya tile terbakar
         fireLoop = gameObject.AddComponent<AudioSource>();
@@ -81,6 +92,7 @@ public class AudioManager : MonoBehaviour
         fireLoop.playOnAwake = false;
         fireLoop.spatialBlend = 0f;
         fireLoop.volume = 0f;
+        fireLoop.priority = 200;
 
         // Suara hutan di gameplay: berulang, masuk/keluar pelan
         ambienceSource = gameObject.AddComponent<AudioSource>();
@@ -89,6 +101,7 @@ public class AudioManager : MonoBehaviour
         ambienceSource.spatialBlend = 0f;
         ambienceSource.ignoreListenerPause = true;
         ambienceSource.volume = 0f;
+        ambienceSource.priority = 220;
 
         // Suara ketik dialog: berulang selama teks sedang diketik
         typingSource = gameObject.AddComponent<AudioSource>();
@@ -96,8 +109,9 @@ public class AudioManager : MonoBehaviour
         typingSource.playOnAwake = false;
         typingSource.spatialBlend = 0f;
         typingSource.ignoreListenerPause = true;
+        typingSource.priority = 16;
 
-        PrepareLibraryClips();
+        StartCoroutine(PrepareLibraryClips());
 
         GameSettings.OnChanged += ApplyVolume;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -212,7 +226,6 @@ public class AudioManager : MonoBehaviour
         float musicBase = library == null ? 0.55f
             : currentMusic != null && (currentMusic == library.menuMusic || currentMusic == library.menuMusicBefore) ? library.menuMusicVolume : library.musicVolume;
         if (musicSource != null) musicSource.volume = musicBase * GameSettings.MusicVolume * musicFadeLevel;
-        if (sfxSource != null) sfxSource.volume = GameSettings.SoundVolume;
         if (typingSource != null) typingSource.volume = (library != null ? library.typingVolume : 0.35f) * GameSettings.SoundVolume;
     }
 
@@ -322,7 +335,31 @@ public class AudioManager : MonoBehaviour
         if (m.lastPlayed.TryGetValue(clip, out float last) && now - last < minInterval) return;
         m.lastPlayed[clip] = now;
 
-        m.sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+        m.PlayVoice(clip, Mathf.Clamp01(volume) * GameSettings.SoundVolume);
+    }
+
+    /// <summary>Putar di voice efek suara yang kosong (kalau semua terpakai, timpa yang paling lama).</summary>
+    private void PlayVoice(AudioClip clip, float volume)
+    {
+        AudioSource source = null;
+        for (int i = 0; i < SfxVoices; i++)
+        {
+            AudioSource s = sfxPool[(nextSfx + i) % SfxVoices];
+            if (!s.isPlaying) { source = s; break; }
+        }
+        if (source == null) source = sfxPool[nextSfx];
+        nextSfx = (System.Array.IndexOf(sfxPool, source) + 1) % SfxVoices;
+
+        source.Stop();
+        source.clip = clip;
+        source.volume = volume;
+        source.Play();
+    }
+
+    /// <summary>Siapkan klip lebih awal (dimuat + hening awal dipotong), mis. suara serangan musuh saat musuh muncul.</summary>
+    public static void Warm(AudioClip clip)
+    {
+        if (clip != null) Ensure().Prepared(clip);
     }
 
     private static float Vol(System.Func<AudioLibrary, float> pick)
@@ -401,18 +438,36 @@ public class AudioManager : MonoBehaviour
     // Tanpa jeda di awal: hening di depan klip dipotong sekali saat start
     // ------------------------------------------------------------------
 
-    /// <summary>Siapkan semua klip efek suara di AudioLibrary (musik, ambience & api dilewati: diputar berulang / streaming).</summary>
-    private void PrepareLibraryClips()
+    /// <summary>
+    /// Siapkan semua klip efek suara di AudioLibrary saat game mulai: dimuat ke memori dulu (ditunggu sampai siap),
+    /// lalu hening awal dipotong. Musik, ambience & api dilewati (diputar berulang / streaming).
+    /// </summary>
+    private IEnumerator PrepareLibraryClips()
     {
-        if (library == null) return;
+        if (library == null) yield break;
+        List<AudioClip> clips = new List<AudioClip>();
         foreach (System.Reflection.FieldInfo field in typeof(AudioLibrary).GetFields())
         {
             if (field.Name == nameof(AudioLibrary.menuMusic) || field.Name == nameof(AudioLibrary.gameplayMusic)
+                || field.Name == nameof(AudioLibrary.menuMusicBefore)
                 || field.Name == nameof(AudioLibrary.forestAmbience) || field.Name == nameof(AudioLibrary.fireIgnite)) continue;
 
-            if (field.FieldType == typeof(AudioClip)) Prepared((AudioClip)field.GetValue(library));
+            if (field.FieldType == typeof(AudioClip) && field.GetValue(library) is AudioClip c) clips.Add(c);
             else if (field.FieldType == typeof(AudioClip[]) && field.GetValue(library) is AudioClip[] list)
-                foreach (AudioClip c in list) Prepared(c);
+                foreach (AudioClip item in list) if (item != null) clips.Add(item);
+        }
+
+        foreach (AudioClip c in clips) if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+
+        float waited = 0f;
+        foreach (AudioClip c in clips)
+        {
+            while (c.loadState == AudioDataLoadState.Loading && waited < 5f)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Prepared(c);
         }
     }
 
@@ -424,7 +479,7 @@ public class AudioManager : MonoBehaviour
 
         if (clip.loadState != AudioDataLoadState.Loaded)
         {
-            clip.LoadAudioData();
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             if (clip.loadState != AudioDataLoadState.Loaded) return clip; // belum siap: coba lagi lain kali
         }
 

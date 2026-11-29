@@ -154,8 +154,8 @@ public class GameHUD : MonoBehaviour
         }
 
         TextMeshProUGUI controls = UIKit.ArtLabel("Controls Hint", root,
-            "WASD move camera  |  Scroll zoom  |  R reset camera  |  Esc pause", 20f, TextAlignmentOptions.TopLeft);
-        UIKit.Place(controls.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -150f), new Vector2(700f, 28f));
+            "WASD move camera  |  Scroll zoom  |  R reset camera  |  X remove hovered tower  |  Esc pause", 20f, TextAlignmentOptions.TopLeft);
+        UIKit.Place(controls.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -150f), new Vector2(950f, 28f));
         controls.alpha = 0.75f;
 
 

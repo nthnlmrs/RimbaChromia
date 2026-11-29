@@ -33,7 +33,7 @@ public class TutorialGuide : MonoBehaviour
         "Look, the grass is on fire! Don't panic. Place a <b>Green Sprout [4]</b>, it puts out fire from anywhere.",
         "The Red Pillar is damaged! Merge it with the same type to recover its HP: drag another <b>Red Pillar [1]</b> card onto it. Merged towers get stronger too.",
         "Red blocks, Orange surprises them with instant damage, Yellow makes insight, Green puts out fire, Blue hits one enemy, Purple hits an area. <b>Click a placed tower</b> to see its info (hover a card to see it before placing).",
-        "Placed a tower in the wrong spot? Select it and click the <b>X (REMOVE)</b> on its info panel twice, or press <b>Delete</b>. Careful: insight is <b>not</b> refunded. Try removing one tower now.",
+        "Placed a tower in the wrong spot? <b>Hover over it and press X</b> to remove it. Careful: insight is <b>not</b> refunded. Try removing one tower now.",
         "You're ready! Press <b>START NOW</b> or wait for the countdown. Protect The Wall!",
         "",
         "The next wave brings a <b>Walking Furnace</b> that throws burning rocks. Add more attackers and keep your Green alive!",
